@@ -635,6 +635,48 @@
   .ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .proj-out{grid-column:1/-1;font-size:14px}
   .proj-out .prog{height:8px}
+
+  /* =================== Mon budget (v3) =================== */
+  :root{--c-ent:#2E7D5B;--c-log:#2F3E4E;--c-san:#5F8FA8;--c-imp:#7A6A9A;--c-fac:#9AA5B1;--c-epa:#0E8C86;--c-det:#9C4F3A;--c-quo:#D49A3A}
+  :root[data-theme="dark"]{--c-ent:#5CC392;--c-log:#8FA3B8;--c-san:#6FB4D6;--c-imp:#B3A0D6;--c-fac:#6E7A86;--c-epa:#4FC3B9;--c-det:#E08A70;--c-quo:#E8B45A}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--c-ent:#5CC392;--c-log:#8FA3B8;--c-san:#6FB4D6;--c-imp:#B3A0D6;--c-fac:#6E7A86;--c-epa:#4FC3B9;--c-det:#E08A70;--c-quo:#E8B45A} }
+  .bud-hero{padding:26px 26px 22px;border:1px solid var(--bord);background:var(--surface);border-left:6px solid var(--vert);margin:6px 0 18px}
+  .bud-hero.neg{border-left-color:var(--rouge)}
+  .bud-hero-lbl{font-size:15px;font-weight:600;color:var(--txt-2);text-transform:uppercase;letter-spacing:.08em}
+  .bud-hero-val{font-size:52px;font-weight:300;letter-spacing:-.02em;line-height:1.1;margin:6px 0 10px;font-variant-numeric:tabular-nums;color:var(--vert)}
+  .bud-hero.neg .bud-hero-val{color:var(--rouge)}
+  .bud-eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:16px;font-variant-numeric:tabular-nums}
+  .bud-eq .in{color:var(--vert);font-weight:600} .bud-eq .op{color:var(--muted);font-size:20px}
+  .bud-note{margin:12px 0 0;font-size:15px;color:var(--txt-2)}
+  @media(max-width:720px){.bud-hero-val{font-size:40px}.bud-hero{padding:20px 18px}}
+  .cascade{width:100%;height:auto;display:block}
+  .cascade .zero-l{stroke:var(--txt-2);stroke-width:1}
+  .cascade .link-l{stroke:var(--bord-h);stroke-width:1;stroke-dasharray:4 3}
+  .cascade .val-l{fill:var(--txt);font-size:15px;font-weight:600;font-family:var(--font)}
+  .cascade .val-l.end-pos{fill:var(--vert);font-size:17px} .cascade .val-l.end-neg{fill:var(--rouge);font-size:17px}
+  .cascade .ax{font-size:13px}
+  .bud-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+  .bud-grid>.card{margin-bottom:24px}
+  @media(max-width:1000px){.bud-grid{grid-template-columns:minmax(0,1fr);gap:0}}
+  .donut-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .donut{width:210px;height:210px;flex:none}
+  .donut-lbl{fill:var(--muted);font-size:12px;font-family:var(--font);text-transform:uppercase;letter-spacing:.08em}
+  .donut-val{fill:var(--txt);font-size:17px;font-weight:600;font-family:var(--font)}
+  .legend{flex:1;min-width:220px}
+  .leg-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bord);font-size:14.5px}
+  .leg-row:last-child{border-bottom:0}
+  .leg-p{color:var(--muted);font-variant-numeric:tabular-nums} .leg-v{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:110px}
+  table.calc td{padding:10px 8px} table.calc tr.pos td{color:var(--vert);font-weight:600}
+  table.calc tr.total td{font-size:17px}
+  .det-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  @media(max-width:900px){.det-grid{grid-template-columns:minmax(0,1fr)}}
+  .det-bloc{border:1px solid var(--bord);background:var(--surface);padding:14px 16px}
+  .det-head{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:2px solid;margin-bottom:4px;font-size:16px}
+  .det-tot{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+  .det-bloc td{padding:9px 4px;background:transparent!important}
+  .det-bloc .linkbtn{margin-top:8px}
+  .det-bloc td.num,table.calc td.num,.leg-v,.det-tot{white-space:nowrap}
+  .cascade .m-l{font-size:14px} .cascade .m-v{font-size:14px} .cascade .m-v.end-pos,.cascade .m-v.end-neg{font-size:15px}
 </style>
 </head>
 <body>
@@ -898,14 +940,28 @@
   <section class="tab-page" data-tab="bilan">
     <div class="card">
       <h2>Mon budget du mois</h2>
-      <div class="grid g4">
-        <div class="stat green"><div class="lbl">Ce qui rentre (sûr)</div><div class="val" id="b_rev">–</div></div>
-        <div class="stat"><div class="lbl">Factures &amp; charges</div><div class="val" id="b_chg">–</div></div>
-        <div class="stat"><div class="lbl">Épargne, projets &amp; dettes</div><div class="val" id="b_det">–</div></div>
-        <div class="stat blue"><div class="lbl">Reste pour vivre</div><div class="val" id="b_reste">–</div></div>
-      </div>
       <div id="b_hero" aria-live="polite"></div>
-      <div id="b_bar"></div>
+      <div class="bud-kpis" id="b_kpis"></div>
+    </div>
+    <div class="card">
+      <h2>D'où vient l'argent, où il va</h2>
+      <p class="sub">Chaque étape retire un montant de ce qui est entré. La dernière, c'est ce qui reste sur votre compte à la fin du mois.</p>
+      <div class="chart-wrap" id="b_cascade"></div>
+    </div>
+    <div class="bud-grid">
+      <div class="card">
+        <h2>Où partent mes sorties</h2>
+        <div class="donut-wrap" id="b_donut"></div>
+      </div>
+      <div class="card">
+        <h2>Le calcul, ligne par ligne</h2>
+        <div id="b_calcul"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Le détail</h2>
+      <p class="sub">Tous les montants sont <b>par mois</b>. Une facture trimestrielle ou annuelle est comptée par sa part mensuelle, à mettre de côté chaque mois.</p>
+      <div id="b_detail"></div>
     </div>
     <div class="card">
       <h2>Points d'attention</h2>
@@ -1721,13 +1777,13 @@ function computeCalendrier(C){
   const J=v=>Math.min(jourEp(v),nb);
   state.revenus.forEach(r=>{
     const d=REV[r.type]||REV.autre, nom=r.label?`${d.l} (${r.label})`:d.l, f=r.freq||'mensuel';
-    if(f==='hebdomadaire'){ const m=r.variable&&r.min!==''?num(r.min):num(r.amount); for(let j=Math.min(jourRev(r),7);j<=nb;j+=7) ev.push({j,nom,m}); }
+    if(f==='hebdomadaire'){ const js=[]; for(let j=Math.min(jourRev(r),7);j<=nb;j+=7) js.push(j); js.forEach(j=>ev.push({j,nom,m:surOf(r)/js.length})); }
     else ev.push({j:Math.min(jourRev(r),nb),nom:f==='mensuel'?nom:nom+' (part mensuelle)',m:surOf(r)});
   });
   state.charges.filter(compteDansBudget).forEach(c=>{
     const d=CAT[c.cat]||CAT.autre, nom=c.label||d.l, f=c.freq||'mensuel';
     if(f==='mensuel'){ const j=Math.min(num(c.jour)||d.jour||1,nb); ev.push({j,nom,m:-monthlyOf(c)}); if(c.cat==='logement') ordres.push({j,quoi:nom,vers:'Gérance / propriétaire',m:monthlyOf(c)}); }
-    else if(f==='hebdomadaire'){ const j=num(c.jour)||1; for(let k=((j-1)%7)+1;k<=nb;k+=7) ev.push({j:k,nom,m:-num(c.amount)}); }
+    else if(f==='hebdomadaire'){ const j=num(c.jour)||1, js=[]; for(let k=((j-1)%7)+1;k<=nb;k+=7) js.push(k); js.forEach(k=>ev.push({j:k,nom,m:-monthlyOf(c)/js.length})); }
     else { const j=J(c.jour); ev.push({j,nom:`Mise de côté : ${nom}`,m:-monthlyOf(c)}); ordres.push({j,quoi:nom,vers:'Compte « factures »',m:monthlyOf(c)}); }
   });
   if(C.impProv>0){ const j=J(state.impots.jour); ev.push({j,nom:'Mise de côté : impôts (calculateur)',m:-C.impProv}); ordres.push({j,quoi:'Impôts',vers:'Compte « factures »',m:C.impProv}); }
@@ -1788,7 +1844,7 @@ function calc(){
   setHTML('quotidien_total',`Total : <b>${CHF(C.quoti)}</b> par mois, soit environ <b>${CHF(C.quoti*12/52)}</b> par semaine.`);
   document.querySelectorAll('[id^="ch_"]').forEach(e=>{ const i=+e.id.slice(3); if(state.charges[i]) e.innerHTML=chargeHint(state.charges[i]); });
   renderAssurTips(C); renderImpots(C); renderGrosses(C);
-  renderBilan(C); renderCalendrier(C); renderSuivi(C); renderAides(C); renderPC(C); renderDettesOut(C);
+  renderBilan(C); renderBilanSuite(C); renderCalendrier(C); renderSuivi(C); renderAides(C); renderPC(C); renderDettesOut(C);
   renderReserve(C); renderEpargneOut(C); renderProjetsOut(C); renderPatrimoine(C);
   document.getElementById('welcome').hidden = state.revenus.length>0 || state.charges.length>0;
   save();
@@ -1840,35 +1896,214 @@ function renderGrosses(C){
   setHTML('gf_rows',lignes.join('')+(lignes.length?`<tr class="total"><td colspan="4">Total à mettre de côté chaque mois</td><td class="num">${CHF(C.provisions+C.impProv)}</td></tr>`:`<tr><td colspan="5" class="muted">Aucune facture trimestrielle ou annuelle. Pensez à : électricité, assurance ménage, Serafe, franchise de la caisse maladie, impôts, taxe véhicule…</td></tr>`));
 }
 
+/* ----- Mon budget : un seul calcul, des montants exacts ----- */
+// Montant au centime près : « CHF 1'290.– » si rond, sinon « CHF 1'290.35 »
+const cts=n=>Math.round(n*100)/100;
+function CHFx(n){
+  const v=cts(n), neg=v<0, a=Math.abs(v), e=Math.floor(a+1e-9), c=Math.round((a-e)*100);
+  return (neg?"− ":"")+"CHF "+fmt(e)+(c?"."+String(c).padStart(2,'0'):".–");
+}
+// Les familles de sorties, avec leur couleur (variables CSS --c-…)
+const FAM={
+  logement:{l:"Logement",                 c:'var(--c-log)'},
+  sante:   {l:"Santé et assurances",      c:'var(--c-san)'},
+  impots:  {l:"Impôts",                   c:'var(--c-imp)'},
+  factures:{l:"Autres factures",          c:'var(--c-fac)'},
+  epargne: {l:"Épargne et projets",       c:'var(--c-epa)'},
+  dettes:  {l:"Remboursements de dettes", c:'var(--c-det)'},
+  quoti:   {l:"Vie quotidienne",          c:'var(--c-quo)'}
+};
+function famille(c){
+  const d=CAT[c.cat]||CAT.autre;
+  if(c.cat==='logement') return 'logement';
+  if(d.g==='assurances'||c.cat==='sante') return 'sante';
+  if(d.g==='impots') return 'impots';
+  return 'factures';
+}
+function noteFreq(it){
+  const f=it.freq||'mensuel';
+  if(f==='mensuel') return '';
+  if(f==='hebdomadaire') return `${CHFx(num(it.amount))} par semaine`;
+  return `${CHFx(num(it.amount))} ${FREQ_LABEL[f].toLowerCase()} → mis de côté chaque mois`;
+}
+function budgetLignes(C){
+  const L={entrees:[],sorties:[]};
+  state.revenus.filter(r=>num(r.amount)>0).forEach(r=>{
+    const d=REV[r.type]||REV.autre, sur=cts(surOf(r)), moy=cts(monthlyOf(r));
+    L.entrees.push({nom:d.l+(r.label?` (${r.label})`:''),m:sur,
+      note:[r.variable&&sur<moy?`mois le plus bas ; en moyenne ${CHFx(moy)}`:'',noteFreq(r),`vers le ${jourRev(r)}`].filter(Boolean).join(' · ')});
+  });
+  state.charges.filter(c=>num(c.amount)>0&&compteDansBudget(c)).forEach(c=>{
+    const d=CAT[c.cat]||CAT.autre;
+    L.sorties.push({fam:famille(c),nom:c.label&&c.label!==d.chip?`${d.l} · ${c.label}`:d.l,m:cts(monthlyOf(c)),
+      note:[noteFreq(c), estMensuel(c)?(num(c.jour)||d.jour?`le ${num(c.jour)||d.jour}`:''):`le ${jourEp(c.jour)}`].filter(Boolean).join(' · ')});
+  });
+  if(C.impProv>0) L.sorties.push({fam:'impots',nom:'Impôts (calculateur)',m:cts(C.impProv),note:`${CHFx(C.impots.total)} par an → mis de côté chaque mois · le ${jourEp(state.impots.jour)}`});
+  if(C.reserveMois>0) L.sorties.push({fam:'epargne',nom:'Réserve pour imprévus',m:cts(C.reserveMois),note:`le ${jourEp(state.reserve.jour)}`});
+  state.epargne.filter(e=>num(e.montant)>0).forEach(e=>L.sorties.push({fam:'epargne',nom:'Épargne : '+(e.label||'épargne'),m:cts(num(e.montant)),note:[e.compte,`le ${jourEp(e.jour)}`].filter(Boolean).join(' · ')}));
+  state.projets.forEach((p,i)=>{ const a=C.projetsA[i]; if(p.inclus&&a.mensuel>0) L.sorties.push({fam:'epargne',nom:'Projet : '+(p.nom||'projet'),m:cts(a.mensuel),note:`objectif ${CHFx(a.cible)} en ${MOIS[+a.date.slice(5,7)-1]} ${a.date.slice(0,4)}`}); });
+  state.dettes.filter(d=>num(d.mensualite)>0).forEach(d=>L.sorties.push({fam:'dettes',nom:d.nom||(DETTE_TYPES[d.type]||DETTE_TYPES.autre).l,m:cts(num(d.mensualite)),note:`reste dû ${CHFx(num(d.restant))}`}));
+  state.quotidien.filter(q=>num(q.amount)>0).forEach(q=>L.sorties.push({fam:'quoti',nom:q.label||'Dépense',m:cts(monthlyOf(q)),note:noteFreq(q)}));
+  // Totaux = sommes des montants affichés (aucun écart d'arrondi possible)
+  const sum=a=>cts(a.reduce((s,x)=>s+x.m,0));
+  L.totEntrees=sum(L.entrees);
+  L.fam={}; Object.keys(FAM).forEach(k=>L.fam[k]=sum(L.sorties.filter(s=>s.fam===k)));
+  L.totFactures=cts(L.fam.logement+L.fam.sante+L.fam.impots+L.fam.factures);
+  L.totSorties=sum(L.sorties);
+  L.avantQuoti=cts(L.totEntrees-L.totFactures-L.fam.epargne-L.fam.dettes);
+  L.reste=cts(L.totEntrees-L.totSorties);
+  return L;
+}
+
 function renderBilan(C){
-  setText('b_rev',CHF(C.revSur)); setText('b_chg',CHF(C.chg)); setText('b_det',CHF(C.dettesMois+C.misDeCote));
-  setText('b_reste',CHF(C.reste));
-  const sem=C.reste*12/52, jour=C.reste*12/365;
-  let h='';
+  const L=budgetLignes(C);
   if(!state.revenus.length){
-    h=`<div class="hero"><p>Commencez par noter <button class="linkbtn" onclick="goTab('revenus')">vos revenus</button> puis <button class="linkbtn" onclick="goTab('charges')">vos factures</button>. Votre budget s'affichera ici.</p></div>`;
-  } else if(C.reste<0){
-    const sansEp=C.reste+C.misDeCote;
-    h=`<div class="hero ko"><div class="big">Il manque ${CHF(-C.reste)} par mois</div>
-      <p>${sansEp>=0&&C.misDeCote>0?`Vos factures passent, mais pas toutes vos mises de côté (épargne, projets, réserve : ${CHF(C.misDeCote)}). Réduisez-les d'abord : <button class="linkbtn" onclick="goTab('projets')">projets</button>, <button class="linkbtn" onclick="goTab('epargne')">épargne</button>.`:`Vos factures et charges dépassent ce qui rentre, avant même les courses. Ce n'est pas un échec personnel : c'est un signal pour demander de l'aide, et il existe des solutions.`}</p>
-      <ol><li><b>Vérifiez vos droits</b> : <button class="linkbtn" onclick="goTab('aides')">aides à vérifier</button> (PC, subside de caisse maladie, aide au logement…).</li>
-      <li><b>Prenez rendez-vous</b> avec un service gratuit (service social, Caritas, Pro Infirmis, CSP) : <button class="linkbtn" onclick="goTab('contacts')">adresses</button>. Imprimez cette page pour l'apporter.</li>
-      <li><b>Dettes</b> : demandez par écrit à réduire les remboursements à un montant possible.</li></ol></div>`;
+    setHTML('b_hero',`<div class="hero"><p>Commencez par noter <button class="linkbtn" onclick="goTab('revenus')">vos revenus</button> puis <button class="linkbtn" onclick="goTab('charges')">vos factures</button>. Votre budget s'affichera ici.</p></div>`);
+    ['b_kpis','b_cascade','b_donut','b_calcul','b_detail'].forEach(id=>setHTML(id,''));
   } else {
-    const cls=C.solde<0?'tight':(C.solde<C.reste*0.05?'tight':'ok');
-    h=`<div class="hero ${cls}"><div class="big">${CHF(sem)} par semaine</div>
-      <p>Après les factures${C.misDeCote>0?', l\'épargne et les projets':''}, il vous reste <b>${CHF(C.reste)}</b> par mois pour vivre, soit environ <b>${CHF(jour)} par jour</b>.</p>`;
-    if(!state.quotidien.length) h+=`<p>Indiquez vos dépenses de la <button class="linkbtn" onclick="goTab('quotidien')">vie quotidienne</button> pour savoir si cela suffit.</p>`;
-    else if(C.solde<0) h+=`<p>Vos dépenses du quotidien prévues (${CHF(C.quoti)}) dépassent ce montant de <b>${CHF(-C.solde)}</b>. Regardez les charges « À revoir », vos projets, et les <button class="linkbtn" onclick="goTab('aides')">aides à vérifier</button>.</p>`;
-    else h+=`<p>Vos dépenses du quotidien prévues (${CHF(C.quoti)}) passent. Il reste <b>${CHF(C.solde)}</b> non attribués : une partie pourrait aller dans votre <button class="linkbtn" onclick="goTab('epargne')">réserve ou votre épargne</button>.</p>`;
+    // --- Le message principal : une seule phrase, tirée du même calcul que tout le reste
+    const R=L.reste, ok=R>=0;
+    let h=`<div class="bud-hero ${ok?'pos':'neg'}">
+      <div class="bud-hero-lbl">${ok?'À la fin du mois, il vous reste':'À la fin du mois, il vous manque'}</div>
+      <div class="bud-hero-val">${CHFx(Math.abs(R))}</div>
+      <div class="bud-eq"><span class="in">${CHFx(L.totEntrees)} qui rentrent</span><span class="op">−</span><span>${CHFx(L.totSorties)} qui sortent</span><span class="op">=</span><b>${R<0?'− ':''}${CHFx(Math.abs(R))}</b></div>`;
+    if(L.fam.epargne>0) h+=`<p class="bud-note">Dans les sorties, <b>${CHFx(L.fam.epargne)}</b> vont dans votre épargne, votre réserve et vos projets : cet argent reste à vous.</p>`;
+    if(!state.quotidien.length) h+=`<p class="bud-note">Attention : vous n'avez pas encore noté vos dépenses de la <button class="linkbtn" onclick="goTab('quotidien')">vie quotidienne</button> (courses, hygiène…). Le reste ci-dessus sera donc plus petit en réalité.</p>`;
+    else if(ok) h+=`<p class="bud-note">Ce montant n'est prévu pour rien : gardez-le comme marge, ou ajoutez-le à votre <button class="linkbtn" onclick="goTab('epargne')">réserve</button>.</p>`;
     h+=`</div>`;
+    if(!ok){
+      const sansEp=R+L.fam.epargne;
+      h+=`<div class="hero ko"><p><b>Que faire ?</b> ${sansEp>=0&&L.fam.epargne>0?`Sans l'épargne et les projets (${CHFx(L.fam.epargne)}), le budget passerait : réduisez-les d'abord (<button class="linkbtn" onclick="goTab('projets')">projets</button>, <button class="linkbtn" onclick="goTab('epargne')">épargne</button>).`:`Ce n'est pas un échec personnel : c'est un signal pour demander de l'aide, et il existe des solutions.`}</p>
+        <ol><li><b>Vérifiez vos droits</b> : <button class="linkbtn" onclick="goTab('aides')">aides à vérifier</button> (PC, subside de caisse maladie, aide au logement…).</li>
+        <li><b>Regardez les dépenses</b> du détail ci-dessous : lesquelles peuvent baisser ce mois-ci ?</li>
+        <li><b>Prenez rendez-vous</b> avec un service gratuit (service social, Caritas, Pro Infirmis, CSP) : <button class="linkbtn" onclick="goTab('contacts')">adresses</button>. Imprimez cette page pour l'apporter.</li></ol></div>`;
+    }
+    setHTML('b_hero',h);
+    // --- 4 chiffres clés
+    const k=(cls,lbl,val,sub)=>`<div class="stat ${cls}"><div class="lbl">${lbl}</div><div class="val">${val}</div>${sub?`<div class="small muted">${sub}</div>`:''}</div>`;
+    setHTML('b_kpis',`<div class="grid g4">
+      ${k('green','Ce qui rentre',CHFx(L.totEntrees),`${L.entrees.length} revenu${L.entrees.length>1?'s':''}`)}
+      ${k('','Factures',CHFx(L.totFactures),'Logement, santé, assurances, impôts, autres')}
+      ${k('blue','Épargne et projets',CHFx(L.fam.epargne),L.fam.dettes>0?`+ dettes ${CHFx(L.fam.dettes)}`:'Reste à vous')}
+      ${k('','Vie quotidienne',CHFx(L.fam.quoti),L.fam.quoti>0?`≈ ${CHFx(L.fam.quoti*12/52)} par semaine`:'Pas encore notée')}</div>`);
+    renderCascade(L); renderDonut(L); renderCalcul(L); renderDetail(L);
   }
-  setHTML('b_hero',h);
-  const tot=Math.max(C.revSur,C.chg+C.dettesMois+C.misDeCote+C.quoti,1);
-  const segs=[[C.prio[1],'#2E7D5B','Indispensable'],[C.prio[2],'#3D4A57','Important'],[C.prio[3],'#C2873A','À revoir'],
-    [C.dettesMois,'#8F6339','Dettes'],[C.reserveMois+C.epargneMois,'#6BA888','Épargne & réserve'],[C.projetsMois,'#A88B5E','Projets'],[C.quoti,'#7C8E9C','Quotidien'],[Math.max(0,C.solde),'#D9D9D6','Libre']].filter(s=>s[0]>0.5);
-  setHTML('b_bar', state.revenus.length? `<div class="bar-wrap"><div class="bar-track gap">${segs.map(s=>`<div class="bar-seg" style="width:${s[0]/tot*100}%;background:${s[1]}" title="${s[2]} : ${CHF(s[0])}"></div>`).join('')}</div>
-    <div class="small" style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px">${segs.map(s=>`<span><span class="swatch" style="background:${s[1]}"></span>${s[2]} ${CHF(s[0])}</span>`).join('')}</div></div>`:'');
+}
+
+// Graphique en cascade : Entrées → − factures → − épargne → − dettes → − quotidien → = reste
+function renderCascade(L){
+  const etapes=[
+    {l:'Ce qui rentre',v:L.totEntrees,type:'in'},
+    {l:'Factures',v:L.totFactures,type:'out',segs:['logement','sante','impots','factures']},
+    {l:'Épargne et projets',v:L.fam.epargne,type:'out',segs:['epargne']},
+    {l:'Dettes',v:L.fam.dettes,type:'out',segs:['dettes']},
+    {l:'Vie quotidienne',v:L.fam.quoti,type:'out',segs:['quoti']},
+    {l:'Reste fin du mois',v:L.reste,type:'end'}
+  ].filter(e=>e.type!=='out'||e.v>0);
+  let cum=0; const bars=etapes.map(e=>{ let a,b; if(e.type==='in'){a=0;b=e.v;cum=e.v;} else if(e.type==='out'){a=cum;b=cum-e.v;cum=b;} else {a=0;b=e.v;} return {...e,a,b}; });
+  _lastL=L;
+  const box=document.getElementById('b_cascade');
+  const cw=box&&box.clientWidth?box.clientWidth:window.innerWidth-60; if(cw<600) return renderCascadeMobile(bars);
+  const W=820,H=330,ml=12,mr=12,mt=40,mb=58;
+  const lo=Math.min(0,...bars.map(b=>Math.min(b.a,b.b))), hi=Math.max(1,...bars.map(b=>Math.max(b.a,b.b)));
+  const Y=v=>mt+(H-mt-mb)*(hi-v)/(hi-lo||1), n=bars.length, slot=(W-ml-mr)/n, bw=Math.min(96,slot*0.62);
+  const X=i=>ml+slot*i+(slot-bw)/2;
+  let g=`<line x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}" class="zero-l"/>`;
+  bars.forEach((b,i)=>{
+    const x=X(i), top=Math.min(Y(b.a),Y(b.b)), h=Math.max(2,Math.abs(Y(b.a)-Y(b.b)));
+    if(b.type==='out'){ // segments empilés par famille
+      let y=Y(b.a); const tot=b.v||1;
+      b.segs.forEach(s=>{ const v=L.fam[s]; if(v<=0) return; const sh=h*v/tot; g+=`<rect x="${x}" y="${y}" width="${bw}" height="${sh}" style="fill:${FAM[s].c}"><title>${FAM[s].l} : ${CHFx(v)}</title></rect>`; y+=sh; });
+    } else {
+      const col=b.type==='in'?'var(--c-ent)':(b.v>=0?'var(--accent)':'var(--rouge)');
+      g+=`<rect x="${x}" y="${top}" width="${bw}" height="${h}" style="fill:${col}"><title>${b.l} : ${CHFx(b.v)}</title></rect>`;
+    }
+    if(i<n-1){ const yy=Y(b.type==='in'?b.b:(b.type==='out'?b.b:b.b)); g+=`<line x1="${x+bw}" x2="${X(i+1)}" y1="${yy}" y2="${yy}" class="link-l"/>`; }
+    const lblY=b.type==='end'&&b.v<0?Y(0)-10:top-10;
+    const txt=b.type==='out'?'− '+CHFx(b.v):CHFx(b.v);
+    g+=`<text x="${x+bw/2}" y="${lblY}" text-anchor="middle" class="val-l ${b.type==='end'?(b.v>=0?'end-pos':'end-neg'):''}">${txt}</text>`;
+    g+=`<text x="${x+bw/2}" y="${H-mb+22}" text-anchor="middle" class="ax">${b.l.split(' ').slice(0,2).join(' ')}</text>`;
+    if(b.l.split(' ').length>2) g+=`<text x="${x+bw/2}" y="${H-mb+38}" text-anchor="middle" class="ax">${b.l.split(' ').slice(2).join(' ')}</text>`;
+  });
+  setHTML('b_cascade',`<svg viewBox="0 0 ${W} ${H}" class="cascade" role="img" aria-label="Cascade du budget : ${bars.map(b=>b.l+' '+CHFx(b.v)).join(', ')}">${g}</svg>`);
+}
+
+// Version téléphone : une ligne par étape, barres horizontales
+let _lastL=null, _cascT=null;
+window.addEventListener('resize',()=>{ clearTimeout(_cascT); _cascT=setTimeout(()=>{ if(_lastL) renderCascade(_lastL); },150); });
+function renderCascadeMobile(bars){
+  const W=340,rh=54,ml=4,mr=4,top=6, H=top+rh*bars.length+6;
+  const lo=Math.min(0,...bars.map(b=>Math.min(b.a,b.b))), hi=Math.max(1,...bars.map(b=>Math.max(b.a,b.b)));
+  const X=v=>ml+(W-ml-mr)*(v-lo)/(hi-lo||1);
+  let g=`<line x1="${X(0)}" x2="${X(0)}" y1="${top}" y2="${H-4}" class="zero-l"/>`;
+  bars.forEach((b,i)=>{
+    const y=top+i*rh, by=y+24, bh=20, x1=Math.min(X(b.a),X(b.b)), w=Math.max(2,Math.abs(X(b.a)-X(b.b)));
+    const txt=b.type==='out'?'− '+CHFx(b.v):CHFx(b.v);
+    const cls=b.type==='end'?(b.v>=0?'end-pos':'end-neg'):'';
+    g+=`<text x="${ml}" y="${y+16}" class="ax m-l">${b.l}</text><text x="${W-mr}" y="${y+16}" text-anchor="end" class="val-l m-v ${cls}">${txt}</text>`;
+    if(b.type==='out'){ let x=X(b.a); const tot=b.v||1; b.segs.forEach(s=>{ const v=L_fam(s); if(v<=0) return; const sw=w*v/tot; x-=sw; g+=`<rect x="${x}" y="${by}" width="${sw}" height="${bh}" style="fill:${FAM[s].c}"/>`; }); }
+    else { const col=b.type==='in'?'var(--c-ent)':(b.v>=0?'var(--accent)':'var(--rouge)'); g+=`<rect x="${x1}" y="${by}" width="${w}" height="${bh}" style="fill:${col}"/>`; }
+    if(i<bars.length-1){ const xx=X(b.type==='end'?b.b:b.b); g+=`<line x1="${xx}" x2="${xx}" y1="${by+bh}" y2="${by+rh}" class="link-l"/>`; }
+  });
+  setHTML('b_cascade',`<svg viewBox="0 0 ${W} ${H}" class="cascade" role="img" aria-label="Cascade du budget : ${bars.map(b=>b.l+' '+CHFx(b.v)).join(', ')}">${g}</svg>`);
+}
+function L_fam(s){ return _lastL?_lastL.fam[s]:0; }
+
+// Anneau : répartition des sorties
+function renderDonut(L){
+  const parts=Object.keys(FAM).map(k=>({k,...FAM[k],v:L.fam[k]})).filter(p=>p.v>0);
+  const tot=parts.reduce((s,p)=>s+p.v,0);
+  if(!tot){ setHTML('b_donut',`<p class="muted">Aucune sortie notée.</p>`); return; }
+  const r=70, C2=2*Math.PI*r; let off=0;
+  const arcs=parts.map(p=>{ const len=C2*p.v/tot; const s=`<circle r="${r}" cx="100" cy="100" fill="none" stroke-width="34" style="stroke:${p.c}" stroke-dasharray="${len} ${C2-len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"><title>${p.l} : ${CHFx(p.v)}</title></circle>`; off+=len; return s; }).join('');
+  const svg=`<svg viewBox="0 0 200 200" class="donut" role="img" aria-label="Répartition des sorties">${arcs}
+    <text x="100" y="94" text-anchor="middle" class="donut-lbl">Sorties</text><text x="100" y="116" text-anchor="middle" class="donut-val">${CHFx(tot)}</text></svg>`;
+  parts.sort((a,b)=>b.v-a.v);
+  // pourcentages arrondis qui totalisent exactement 100 %
+  const raw=parts.map(p=>p.v/tot*100); const pc=raw.map(Math.floor); let rest=100-pc.reduce((s,x)=>s+x,0);
+  raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(rest>0){pc[i]++;rest--;} });
+  parts.forEach((p,i)=>p.pc=pc[i]);
+  const leg=parts.map(p=>`<div class="leg-row"><span class="swatch" style="background:${p.c}"></span><span class="leg-l">${p.l}</span><span class="leg-p">${p.pc} %</span><span class="leg-v">${CHFx(p.v)}</span></div>`).join('');
+  setHTML('b_donut',svg+`<div class="legend">${leg}</div>`);
+}
+
+// Le calcul en clair, comme sur une feuille
+function renderCalcul(L){
+  const l=(lbl,v,cls,sign)=>`<tr class="${cls||''}"><td>${lbl}</td><td class="num">${sign||''}${CHFx(v)}</td></tr>`;
+  let h=`<table class="calc"><tbody>`+
+    l('<span class="swatch" style="background:var(--c-ent)"></span>Ce qui rentre',L.totEntrees,'pos')+
+    (L.fam.logement?l(`<span class="swatch" style="background:${FAM.logement.c}"></span>Logement`,L.fam.logement,'','− '):'')+
+    (L.fam.sante?l(`<span class="swatch" style="background:${FAM.sante.c}"></span>Santé et assurances`,L.fam.sante,'','− '):'')+
+    (L.fam.impots?l(`<span class="swatch" style="background:${FAM.impots.c}"></span>Impôts`,L.fam.impots,'','− '):'')+
+    (L.fam.factures?l(`<span class="swatch" style="background:${FAM.factures.c}"></span>Autres factures`,L.fam.factures,'','− '):'')+
+    (L.fam.epargne?l(`<span class="swatch" style="background:${FAM.epargne.c}"></span>Épargne et projets`,L.fam.epargne,'','− '):'')+
+    (L.fam.dettes?l(`<span class="swatch" style="background:${FAM.dettes.c}"></span>Dettes`,L.fam.dettes,'','− '):'')+
+    `<tr class="sub"><td>Disponible pour la vie quotidienne<div class="small muted">soit ≈ ${CHFx(Math.max(0,L.avantQuoti)*12/52)} par semaine</div></td><td class="num">${L.avantQuoti<0?'− ':''}${CHFx(Math.abs(L.avantQuoti))}</td></tr>`+
+    l(`<span class="swatch" style="background:${FAM.quoti.c}"></span>Vie quotidienne prévue`,L.fam.quoti,'','− ')+
+    `<tr class="total ${L.reste>=0?'pos':'neg'}"><td>Reste à la fin du mois</td><td class="num">${L.reste<0?'− ':''}${CHFx(Math.abs(L.reste))}</td></tr></tbody></table>`;
+  setHTML('b_calcul',h);
+}
+
+// Le détail : chaque ligne avec son montant
+function renderDetail(L){
+  const bloc=(titre,col,items,total,tab,signe)=>!items.length?'':`<div class="det-bloc"><div class="det-head" style="border-color:${col}"><span class="swatch" style="background:${col}"></span><b>${titre}</b><span class="det-tot">${signe}${CHFx(total)}</span></div>
+    <table><tbody>${items.sort((a,b)=>b.m-a.m).map(it=>`<tr><td>${esc(it.nom)}${it.note?`<div class="small muted">${esc(it.note)}</div>`:''}</td><td class="num">${CHFx(it.m)}</td></tr>`).join('')}</tbody></table>
+    ${tab?`<button class="linkbtn small" onclick="goTab('${tab}')">Modifier</button>`:''}</div>`;
+  const S=f=>L.sorties.filter(s=>s.fam===f);
+  setHTML('b_detail',`<div class="det-grid">`+
+    bloc('Ce qui rentre','var(--c-ent)',L.entrees,L.totEntrees,'revenus','+ ')+
+    bloc('Logement',FAM.logement.c,S('logement'),L.fam.logement,'charges','− ')+
+    bloc('Santé et assurances',FAM.sante.c,S('sante'),L.fam.sante,'assurances','− ')+
+    bloc('Impôts',FAM.impots.c,S('impots'),L.fam.impots,'impots','− ')+
+    bloc('Autres factures',FAM.factures.c,S('factures'),L.fam.factures,'charges','− ')+
+    bloc('Épargne et projets',FAM.epargne.c,S('epargne'),L.fam.epargne,'epargne','− ')+
+    bloc('Remboursements de dettes',FAM.dettes.c,S('dettes'),L.fam.dettes,'dettes','− ')+
+    bloc('Vie quotidienne',FAM.quoti.c,S('quoti'),L.fam.quoti,'quotidien','− ')+
+    `</div>`);
+}
+
+function renderBilanSuite(C){
+
   // Points d'attention
   const P=[]; const pt=(type,txt)=>P.push(`<div class="prio"><div class="ico ${type}"></div><div><p style="color:var(--txt)">${txt}</p></div></div>`);
   const m=new Date().getMonth()+1;
