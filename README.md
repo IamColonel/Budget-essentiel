@@ -23,6 +23,7 @@ Elle est construite à partir de [Budget-save](https://github.com/IamColonel/Bud
 | Objectifs de vie | **Projets de vie** (cadeaux de Noël, vacances, voiture…) avec montant mensuel, projets annuels qui se renouvellent |
 | Comptes & fortune | **Comptes & fortune** avec historique mensuel et graphique, lien avec les règles de fortune des PC |
 | Jour de paie | **Jour de chaque mise de côté** réglable (global ou ligne par ligne) et **ordres permanents à programmer**, regroupés par jour et par compte |
+| — | **Foyer & comptes** : personnes du ménage et comptes **individuels**, **joints** (couple) ou **communs** (plusieurs personnes). Chaque revenu est attribué au compte où il arrive, chaque facture ou dépense au compte d'où elle part et à la personne qui la paie (ou « partagé »). Partage des dépenses communes **au prorata des revenus**, **à parts égales** ou en **% fixes**. Onglet **Qui paie quoi** : part de chacun, solde de chaque compte et **virements à programmer entre les comptes** (repris dans les ordres permanents) |
 | — | Adresses d'aide gratuite (Pro Infirmis, Caritas, CSP, Dettes Conseils Suisse, La Main Tendue 143) |
 
 ## Accessibilité
