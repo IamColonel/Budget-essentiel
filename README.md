@@ -17,6 +17,12 @@ Elle est construite à partir de [Budget-save](https://github.com/IamColonel/Bud
 | — | **Estimation des PC** (montants légaux 2026, art. 10 LPC) |
 | Dettes : méthode avalanche | Dettes **prioritaires**, **minimum vital** insaisissable, revenus qui ne peuvent pas être saisis |
 | — | Petite **réserve** et grosses factures à provisionner |
+| Impôts (simulateur) | Onglet **Impôts** : cantonal, communal, fédéral, taxe véhicule + **calculateur facultatif** avec mise de côté mensuelle automatique au jour choisi |
+| Assurances | Onglet **Assurances** : LAMal, complémentaire, ménage/RC, voiture, protection juridique, autres, avec délais de résiliation et conseils |
+| Épargne cash | **Épargne « on n'y touche pas »** (virements automatiques vers un compte bloqué) + réserve pour imprévus |
+| Objectifs de vie | **Projets de vie** (cadeaux de Noël, vacances, voiture…) avec montant mensuel, projets annuels qui se renouvellent |
+| Comptes & fortune | **Comptes & fortune** avec historique mensuel et graphique, lien avec les règles de fortune des PC |
+| Jour de paie | **Jour de chaque mise de côté** réglable (global ou ligne par ligne) et **ordres permanents à programmer**, regroupés par jour et par compte |
 | — | Adresses d'aide gratuite (Pro Infirmis, Caritas, CSP, Dettes Conseils Suisse, La Main Tendue 143) |
 
 ## Accessibilité

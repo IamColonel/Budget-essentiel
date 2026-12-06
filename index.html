@@ -620,6 +620,21 @@
   .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 
   @media print{ .no-print,.chips,.seg,.actions{display:none!important} :root[data-fs] main{zoom:1} }
+
+  /* =================== v2 : épargne, projets, patrimoine, impôts =================== */
+  nav.steps button[data-step="5"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18M5 18h14M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 3l9 5H3z'/%3E%3C/svg%3E")}
+  .row.epg{grid-template-columns:1.6fr 1.4fr 1fr .8fr 60px}
+  .row.cpt{grid-template-columns:2fr 1.5fr 1fr 60px}
+  .row.proj{grid-template-columns:1.5fr 1.2fr 1fr 1fr 1fr 110px}
+  @media(max-width:1180px){.row.proj{grid-template-columns:1fr 1fr 1fr}}
+  @media(max-width:720px){.row.epg,.row.cpt,.row.proj{grid-template-columns:1fr 1fr}}
+  .switch{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--bord-2);background:var(--surface);cursor:pointer;font-size:15.5px;font-weight:600;color:var(--txt);margin:0}
+  .switch input{width:22px;height:22px}
+  .switch.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+  .disabled-zone{opacity:.45;pointer-events:none}
+  .ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .proj-out{grid-column:1/-1;font-size:14px}
+  .proj-out .prog{height:8px}
 </style>
 </head>
 <body>
@@ -725,8 +740,16 @@
         </div>
         <div>
           <label for="profil_fortune">Économies totales (comptes, épargne) en CHF</label>
-          <input type="number" min="0" id="profil_fortune" placeholder="0" oninput="calc()">
-          <div class="inline-help">Tous vos comptes ensemble, moins vos dettes. Sert à l'estimation des PC.</div>
+          <input type="number" min="0" id="profil_fortune" oninput="calc()">
+          <div class="inline-help" id="profil_fortuneHelp">Tous vos comptes ensemble, moins vos dettes. Laissez vide pour reprendre l'onglet « Comptes &amp; fortune ».</div>
+        </div>
+      </div>
+      <hr class="hr">
+      <div class="grid g3">
+        <div>
+          <label for="profil_jourEpargne">Jour de mes mises de côté</label>
+          <select id="profil_jourEpargne" onchange="calc()"></select>
+          <div class="inline-help">Le jour où vous mettez de l'argent de côté (épargne, grosses factures, impôts, projets). Conseil : juste après l'arrivée de votre revenu principal. Vous pouvez aussi choisir un jour différent pour chaque ligne.</div>
         </div>
       </div>
       <hr class="hr">
@@ -761,22 +784,99 @@
   <section class="tab-page" data-tab="charges">
     <div class="card">
       <h2>Factures et charges fixes</h2>
-      <p class="sub">Tout ce qui revient régulièrement : loyer, caisse maladie, électricité, téléphone, transports, assurances, impôts… Pour une facture qui arrive tous les 3 mois ou une fois par an, choisissez la bonne fréquence : l'application calcule ce qu'il faut mettre de côté chaque mois.</p>
+      <p class="sub">Tout ce qui revient régulièrement : loyer, électricité, téléphone, transports, Serafe… Les assurances et les impôts ont leur propre onglet. Pour une facture qui arrive tous les 3 mois ou une fois par an, choisissez la bonne fréquence : l'application calcule ce qu'il faut <b>mettre de côté chaque mois</b>, et vous choisissez le jour.</p>
       <div class="chips-lbl">Ajouter rapidement :</div>
-      <div class="chips" id="chips_charges"></div>
-      <div id="list_charges"></div>
+      <div class="chips" id="chips_factures"></div>
+      <div id="list_factures"></div>
       <button class="add-btn" onclick="addCharge('autre')">+ Ajouter une autre charge</button>
-      <div class="info" id="charges_total">Total : CHF 0.– par mois</div>
+      <div class="info" id="factures_total"></div>
     </div>
     <div class="card">
-      <h2>Ce qui est indispensable</h2>
+      <h2>Toutes mes charges, par importance</h2>
       <p class="sub">Les charges sont classées en trois groupes. Si l'argent ne suffit pas, c'est l'ordre dans lequel il vaut mieux payer.</p>
       <div class="grid g3">
         <div class="stat green"><div class="lbl">1 · Indispensable</div><div class="val" id="o_prio1">–</div><div class="small muted">Toit, santé, énergie</div></div>
         <div class="stat blue"><div class="lbl">2 · Important</div><div class="val" id="o_prio2">–</div><div class="small muted">Transports, téléphone, assurances, impôts…</div></div>
         <div class="stat"><div class="lbl">3 · À revoir</div><div class="val" id="o_prio3">–</div><div class="small muted">Abonnements, loisirs, autres</div></div>
       </div>
+      <div class="info" id="charges_total"></div>
       <div id="charges_notes"></div>
+    </div>
+  </section>
+
+  <!-- ============ ASSURANCES ============ -->
+  <section class="tab-page" data-tab="assurances">
+    <div class="card">
+      <h2>Mes assurances</h2>
+      <p class="sub">Caisse maladie de base et complémentaire, ménage et responsabilité civile, voiture, protection juridique… Pour chacune, l'application rappelle le <b>délai pour résilier</b> et des pistes pour payer moins.</p>
+      <div class="chips-lbl">Ajouter rapidement :</div>
+      <div class="chips" id="chips_assurances"></div>
+      <div id="list_assurances"></div>
+      <button class="add-btn" onclick="addCharge('assurance_autre')">+ Ajouter une autre assurance</button>
+      <div class="info" id="assurances_total"></div>
+    </div>
+    <div class="card">
+      <h2>Payer moins, sans se mettre en danger</h2>
+      <div id="assurances_tips"></div>
+    </div>
+  </section>
+
+  <!-- ============ IMPÔTS ============ -->
+  <section class="tab-page" data-tab="impots">
+    <div class="card">
+      <h2>Mes impôts</h2>
+      <p class="sub">Notez ce que vous payez : impôts cantonaux, communaux, impôt fédéral, taxe sur votre véhicule. Si vous ne savez pas combien, activez le calculateur plus bas.</p>
+      <div class="chips-lbl">Ajouter rapidement :</div>
+      <div class="chips" id="chips_impots"></div>
+      <div id="list_impots"></div>
+      <button class="add-btn" onclick="addCharge('impot_canton')">+ Ajouter un impôt</button>
+      <div class="info" id="impots_total"></div>
+    </div>
+
+    <div class="card">
+      <h2>Calculateur d'impôts (facultatif)</h2>
+      <p class="sub">Il estime vos impôts de l'année à partir de vos revenus, puis prévoit une <b>mise de côté automatique chaque mois</b>, au jour que vous choisissez. Ainsi, la facture d'impôts n'est plus une mauvaise surprise.</p>
+      <label class="switch" id="imp_switch"><input type="checkbox" id="impots_actif" onchange="calc()"> Activer le calculateur et la mise de côté automatique</label>
+      <div id="imp_zone">
+        <div class="grid g3" style="margin-top:18px">
+          <div>
+            <label for="impots_revenu">Revenu imposable par an (CHF)</label>
+            <input type="number" id="impots_revenu" oninput="calc()">
+            <div class="inline-help" id="imp_revenuHelp"></div>
+          </div>
+          <div>
+            <label for="impots_deductions">Déductions par an (CHF)</label>
+            <input type="number" id="impots_deductions" oninput="calc()">
+            <div class="inline-help" id="imp_dedHelp"></div>
+          </div>
+          <div>
+            <label for="impots_tauxCC">Taux cantonal + communal (%)</label>
+            <input type="number" step="0.1" id="impots_tauxCC" oninput="calc()">
+            <div class="inline-help" id="imp_tauxHelp"></div>
+          </div>
+        </div>
+        <div class="grid g3" style="margin-top:14px">
+          <div>
+            <label for="impots_dernier">Ou : montant de ma dernière facture annuelle (CHF)</label>
+            <input type="number" id="impots_dernier" oninput="calc()">
+            <div class="inline-help">Si vous le connaissez, c'est plus fiable que l'estimation : il remplace le calcul.</div>
+          </div>
+          <div>
+            <label for="impots_jour">Jour de la mise de côté</label>
+            <select id="impots_jour" onchange="calc()"></select>
+          </div>
+        </div>
+        <div id="imp_res" style="margin-top:18px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GROSSES FACTURES ============ -->
+  <section class="tab-page" data-tab="grosses">
+    <div class="card">
+      <h2>Les grosses factures qui tombent d'un coup</h2>
+      <p class="sub">Factures trimestrielles ou annuelles : mettez chaque mois une petite somme de côté (sur un 2<sup>e</sup> compte « factures » ou dans une enveloppe). Le jour où la facture arrive, l'argent est là. Vous pouvez choisir le jour de chaque mise de côté dans les onglets Factures, Assurances et Impôts.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Facture</th><th>Fréquence</th><th class="num">Montant</th><th>Mise de côté le</th><th class="num">Par mois</th></tr></thead><tbody id="gf_rows"></tbody></table></div>
     </div>
   </section>
 
@@ -801,7 +901,7 @@
       <div class="grid g4">
         <div class="stat green"><div class="lbl">Ce qui rentre (sûr)</div><div class="val" id="b_rev">–</div></div>
         <div class="stat"><div class="lbl">Factures &amp; charges</div><div class="val" id="b_chg">–</div></div>
-        <div class="stat"><div class="lbl">Dettes &amp; réserve</div><div class="val" id="b_det">–</div></div>
+        <div class="stat"><div class="lbl">Épargne, projets &amp; dettes</div><div class="val" id="b_det">–</div></div>
         <div class="stat blue"><div class="lbl">Reste pour vivre</div><div class="val" id="b_reste">–</div></div>
       </div>
       <div id="b_hero" aria-live="polite"></div>
@@ -836,7 +936,12 @@
     <div class="card">
       <h2>Les mouvements du mois</h2>
       <div class="tbl-wrap"><table><thead><tr><th>Jour</th><th>Quoi</th><th class="num">Montant</th><th class="num">Sur le compte</th></tr></thead><tbody id="cal_rows"></tbody></table></div>
-      <p class="small muted">Les dépenses du quotidien sont réparties chaque jour. Les jours qui ne sont pas indiqués sont comptés au 1er du mois (le cas le plus prudent). Vous pouvez changer les jours dans « Mes revenus » et « Factures ».</p>
+      <p class="small muted">Les dépenses du quotidien sont réparties chaque jour. Les factures sans jour indiqué sont comptées au 1er du mois (le cas le plus prudent). Vous pouvez changer les jours dans chaque onglet.</p>
+    </div>
+    <div class="card">
+      <h2>Ordres permanents à programmer</h2>
+      <p class="sub">Programmez ces virements une seule fois dans votre e-banking (ou demandez à votre banque) : l'argent part tout seul au bon moment, sans y penser.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Jour</th><th>Quoi</th><th>Vers</th><th class="num">Montant</th></tr></thead><tbody id="op_rows"></tbody></table></div>
     </div>
   </section>
 
@@ -856,13 +961,18 @@
       <div class="progress" aria-hidden="true"><div id="s_prog" style="width:0"></div></div>
       <div id="s_msg" aria-live="polite"></div>
       <hr class="hr">
-      <div class="addline">
+      <div class="addline" style="grid-template-columns:150px 130px 1fr 1fr auto">
         <div><label for="s_date">Date</label><input type="date" id="s_date"></div>
         <div><label for="s_montant">Montant (CHF)</label><input type="number" id="s_montant" placeholder="0" onkeydown="if(event.key==='Enter')ajouterDepense()"></div>
-        <div class="full"><label for="s_note">Quoi ?</label><input id="s_note" placeholder="Ex. Courses Migros, pharmacie…" onkeydown="if(event.key==='Enter')ajouterDepense()"></div>
-        <div class="full"><button class="btn-primary" onclick="ajouterDepense()" style="width:100%;min-height:42px">Ajouter</button></div>
+        <div><label for="s_cat">Catégorie</label><select id="s_cat"></select></div>
+        <div class="full"><label for="s_note">Note (facultatif)</label><input id="s_note" placeholder="Ex. Migros, pharmacie…" onkeydown="if(event.key==='Enter')ajouterDepense()"></div>
+        <div class="full"><label>&nbsp;</label><button class="btn-primary" onclick="ajouterDepense()" style="width:100%;min-height:42px">Ajouter</button></div>
       </div>
       <div class="tbl-wrap" style="margin-top:16px"><table><tbody id="s_depenses"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Par catégorie</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>Catégorie</th><th class="num">Prévu</th><th class="num">Dépensé</th><th class="num">Reste</th></tr></thead><tbody id="s_cats"></tbody></table></div>
     </div>
     <div class="grid g2">
       <div class="card">
@@ -936,22 +1046,67 @@
     </div>
   </section>
 
-  <!-- ============ RÉSERVE ============ -->
-  <section class="tab-page" data-tab="reserve">
+  <!-- ============ ÉPARGNE ============ -->
+  <section class="tab-page" data-tab="epargne">
     <div class="card">
       <h2>Une petite réserve pour les imprévus</h2>
       <p class="sub">Une machine à laver qui lâche, des lunettes, une facture de dentiste… Une réserve, même petite, évite de devoir s'endetter. Commencer avec CHF 10 ou 20 par mois, c'est déjà bien.</p>
-      <div class="grid g3">
+      <div class="grid g4">
         <div><label for="reserve_objectif">Objectif (CHF)</label><input type="number" id="reserve_objectif" oninput="calc()"><div class="inline-help" id="reserve_objHelp"></div></div>
         <div><label for="reserve_actuel">Déjà de côté (CHF)</label><input type="number" id="reserve_actuel" placeholder="0" oninput="calc()"></div>
         <div><label for="reserve_mensuel">Je mets de côté chaque mois (CHF)</label><input type="number" id="reserve_mensuel" placeholder="0" oninput="calc()"></div>
+        <div><label for="reserve_jour">Le</label><select id="reserve_jour" onchange="calc()"></select></div>
       </div>
       <div id="reserve_out"></div>
     </div>
     <div class="card">
-      <h2>Les grosses factures qui tombent d'un coup</h2>
-      <p class="sub">Factures trimestrielles ou annuelles : mettez chaque mois une petite somme de côté (sur un 2<sup>e</sup> compte ou dans une enveloppe). Le jour où la facture arrive, l'argent est là.</p>
-      <div class="tbl-wrap"><table><thead><tr><th>Facture</th><th>Fréquence</th><th class="num">Montant</th><th class="num">À mettre de côté / mois</th></tr></thead><tbody id="gf_rows"></tbody></table></div>
+      <h2>Épargne « on n'y touche pas »</h2>
+      <p class="sub">Des virements automatiques vers un compte épargne que vous laissez de côté : pas de carte, pas de Twint, idéalement dans une autre banque. L'argent qu'on ne voit pas, on ne le dépense pas.</p>
+      <div id="list_epargne"></div>
+      <button class="add-btn" onclick="addEpargne()">+ Ajouter un virement d'épargne</button>
+      <div class="grid g3" style="margin-top:18px" id="ep_stats"></div>
+      <div id="ep_notes"></div>
+    </div>
+  </section>
+
+  <!-- ============ PROJETS ============ -->
+  <section class="tab-page" data-tab="projets">
+    <div class="card">
+      <h2>Mes projets de vie</h2>
+      <p class="sub">Cadeaux de Noël, vacances, voiture, meubles, dentiste, déménagement… Fixez un montant et une date : l'application calcule ce qu'il faut mettre de côté chaque mois. Un projet qui revient chaque année (Noël, anniversaires) se renouvelle tout seul.</p>
+      <div class="chips-lbl">Ajouter rapidement :</div>
+      <div class="chips" id="chips_projets"></div>
+      <div id="list_projets"></div>
+      <button class="add-btn" onclick="addProjet('autre')">+ Ajouter un projet</button>
+    </div>
+    <div class="card">
+      <h2>Est-ce que ça passe dans mon budget ?</h2>
+      <div class="grid g3" id="pj_stats"></div>
+      <div id="pj_notes"></div>
+    </div>
+  </section>
+
+  <!-- ============ PATRIMOINE ============ -->
+  <section class="tab-page" data-tab="patrimoine">
+    <div class="card">
+      <h2>Mes comptes et ce que je possède</h2>
+      <p class="sub">Indiquez le solde de chaque compte (compte courant, épargne, compte bloqué, cash, 3<sup>e</sup> pilier…). Mettez-les à jour une fois par mois, par exemple le jour où votre rente arrive.</p>
+      <div class="chips-lbl">Ajouter rapidement :</div>
+      <div class="chips" id="chips_comptes"></div>
+      <div id="list_comptes"></div>
+      <button class="add-btn" onclick="addCompte('autre')">+ Ajouter un compte ou un bien</button>
+    </div>
+    <div class="card">
+      <h2>Ma fortune nette</h2>
+      <div class="grid g4" id="pt_stats"></div>
+      <div id="pt_notes"></div>
+    </div>
+    <div class="card">
+      <h2>Évolution</h2>
+      <p class="sub">Chaque mois, cliquez sur « Enregistrer ce mois » : vous verrez votre progression, même petite.</p>
+      <button class="btn-primary" onclick="enregistrerMois()">Enregistrer ce mois</button>
+      <div class="chart-wrap" id="pt_chart" style="margin-top:18px"></div>
+      <div class="tbl-wrap"><table><tbody id="pt_hist"></tbody></table></div>
     </div>
   </section>
 
@@ -994,7 +1149,8 @@
 </div>
 <script>
 /* =================== MONTANTS LÉGAUX =================== */
-// Tous les montants légaux sont ici, pour les mettre à jour en un seul endroit chaque année.
+// Tous les montants légaux et hypothèses sont ici, pour les mettre à jour en un seul endroit chaque année.
+// « À VÉRIFIER » = valeur non revérifiée à la source officielle.
 const LEGAL={
   annee:2026,
   pc:{
@@ -1002,57 +1158,99 @@ const LEGAL={
     besoinsSeul:20670, besoinsCouple:31005,
     enfantGrand:10815,          // dès 11 ans : montant entier pour les 2 premiers, 2/3 pour les 2 suivants, 1/3 ensuite
     enfantPetit:7590,           // moins de 11 ans : chaque enfant suivant 1/6 de moins, le montant du 5e vaut pour les suivants
-    // Loyer maximal annuel selon la région (1 = grands centres, 2 = villes, 3 = campagne) et le nombre de personnes (1 à 4+)
-    loyer:{1:[18900,22320,24780,27060], 2:[18300,21720,23760,25920], 3:[16680,20160,22200,24000]},
-    fauteuil:6900,              // supplément si un logement adapté au fauteuil roulant est nécessaire
-    // LPC art. 9a et 11 (réforme 2021)
+    loyer:{1:[18900,22320,24780,27060], 2:[18300,21720,23760,25920], 3:[16680,20160,22200,24000]}, // région × personnes (1 à 4+)
+    fauteuil:6900,
+    // LPC art. 9a et 11 (réforme 2021) — À VÉRIFIER
     franchiseFortune:{seul:30000, couple:50000, enfant:15000},
-    partFortuneAI:15,           // 1/15 de la fortune (au-delà de la franchise) compté comme revenu pour les bénéficiaires AI
-    seuilFortune:{seul:100000, couple:200000, enfant:50000}, // au-delà : pas de droit aux PC
-    franchiseGain:{seul:1000, famille:1500}, partGain:2/3,   // revenu d'activité : 2/3 comptés après la franchise
-    heritiersSeuil:40000        // restitution par les héritiers sur la part de succession dépassant ce montant
+    partFortuneAI:15,
+    seuilFortune:{seul:100000, couple:200000, enfant:50000},
+    franchiseGain:{seul:1000, famille:1500}, partGain:2/3,
+    heritiersSeuil:40000,
+    dessaisissement:10000       // dépense annuelle au-delà de laquelle une consommation de fortune peut être examinée — À VÉRIFIER
   },
-  api:{faible:504, moyenne:1260, grave:2016},   // allocation pour impotent AI à domicile, CHF/mois (20/50/80 % de la rente max)
-  rente:{min:1260, max:2520},                    // rente AI entière, CHF/mois
-  minVital:{seul:1200, mono:1350, couple:1700, enfantPetit:400, enfantGrand:600} // minimum vital LP (lignes directrices), base mensuelle — varie un peu selon les cantons
+  api:{faible:504, moyenne:1260, grave:2016},
+  rente:{min:1260, max:2520},
+  minVital:{seul:1200, mono:1350, couple:1700, enfantPetit:400, enfantGrand:600},
+  impots:{
+    // Impôt fédéral direct (barème LIFD art. 36) : [seuil, impôt au seuil, taux marginal %] — valeurs ~2024, À VÉRIFIER
+    ifdSeul:[[0,0,0],[14800,0,0.77],[32200,134.05,0.88],[42200,222.05,2.64],[56200,591.65,2.97],
+      [73900,1117.30,5.94],[79600,1455.85,6.60],[105500,3165.25,8.80],[137300,5963.65,11.00],[179400,10594.65,13.20]],
+    ifdSeulPlafond:783200,
+    ifdCouple:[[0,0,0],[28800,0,1],[51400,226,2],[59000,378,3],[76100,891,4],[92400,1543,5],
+      [107600,2303,6],[121200,3119,7],[133400,3973,8],[143800,4805,9],[152500,5588,10],
+      [159700,6308,11],[165400,6935,12],[169700,7451,13]],
+    ifdCouplePlafond:901800,
+    // Déductions forfaitaires approximatives (IFD) — À VÉRIFIER, les cantons ont leurs propres montants
+    fraisPro:{taux:3, min:2000, max:4000},
+    assurances:{seul:1800, couple:3600, enfant:700},
+    enfant:6700,
+    // Taux effectif cantonal + communal approximatif (personne seule, canton « moyen » = 10) selon le revenu imposable
+    courbeCC:[[0,0],[12000,0],[20000,1.5],[30000,3.5],[40000,5],[50000,6.3],[60000,7.3],[80000,8.8],[100000,9.8],[150000,11.5],[250000,13]],
+    splitting:1.8               // couples et familles : le revenu est « divisé » pour le taux (approximation)
+  }
 };
 
 /* =================== DÉFINITIONS =================== */
 const FREQ={mensuel:12, hebdomadaire:52, trimestriel:4, semestriel:2, annuel:1};
 const FREQ_LABEL={mensuel:"Par mois", hebdomadaire:"Par semaine", trimestriel:"Tous les 3 mois", semestriel:"Tous les 6 mois", annuel:"Une fois par an"};
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 
-// Types de revenus. insais = ne peut pas être saisi (LP art. 92) ; pc = comment les PC le comptent
+// Types de revenus. insais = insaisissable (LP art. 92) ; pc = prise en compte PC ; impos = imposable
 const REV={
-  rente_ai:    {l:"Rente AI",                               jour:20, insais:true,  pc:'full', chip:"Rente AI"},
-  pc:          {l:"Prestations complémentaires (PC)",       jour:20, insais:true,  pc:'none', chip:"PC"},
-  api:         {l:"Allocation pour impotent",               jour:20, insais:true,  pc:'none', chip:"Allocation pour impotent"},
-  rente_lpp:   {l:"Rente d'invalidité caisse de pension (LPP)", jour:1, insais:false, pc:'full', chip:"Rente LPP"},
-  rente_enfant:{l:"Rente AI pour enfant",                   jour:20, insais:true,  pc:'full', chip:"Rente pour enfant"},
-  assistance:  {l:"Contribution d'assistance AI",           jour:20, insais:true,  pc:'none'},
-  salaire:     {l:"Salaire / petit travail",                jour:25, insais:false, pc:'gain', chip:"Salaire"},
-  chomage:     {l:"Indemnités de chômage",                  jour:5,  insais:false, pc:'full', chip:"Chômage"},
-  aide_sociale:{l:"Aide sociale",                           jour:1,  insais:true,  pc:'none', chip:"Aide sociale"},
-  alloc_fam:   {l:"Allocations familiales",                 jour:25, insais:false, pc:'full', chip:"Allocations familiales"},
-  pension:     {l:"Pension alimentaire reçue",              jour:1,  insais:false, pc:'full', chip:"Pension alimentaire"},
-  autre:       {l:"Autre revenu",                           jour:1,  insais:false, pc:'full'}
+  rente_ai:    {l:"Rente AI",                               jour:20, insais:true,  pc:'full', impos:true,  chip:"Rente AI"},
+  pc:          {l:"Prestations complémentaires (PC)",       jour:20, insais:true,  pc:'none', impos:false, chip:"PC"},
+  api:         {l:"Allocation pour impotent",               jour:20, insais:true,  pc:'none', impos:false, chip:"Allocation pour impotent"},
+  rente_lpp:   {l:"Rente d'invalidité caisse de pension (LPP)", jour:1, insais:false, pc:'full', impos:true, chip:"Rente LPP"},
+  rente_enfant:{l:"Rente AI pour enfant",                   jour:20, insais:true,  pc:'full', impos:true,  chip:"Rente pour enfant"},
+  assistance:  {l:"Contribution d'assistance AI",           jour:20, insais:true,  pc:'none', impos:false},
+  salaire:     {l:"Salaire / petit travail",                jour:25, insais:false, pc:'gain', impos:true,  chip:"Salaire"},
+  chomage:     {l:"Indemnités de chômage",                  jour:5,  insais:false, pc:'full', impos:true,  chip:"Chômage"},
+  aide_sociale:{l:"Aide sociale",                           jour:1,  insais:true,  pc:'none', impos:false, chip:"Aide sociale"},
+  alloc_fam:   {l:"Allocations familiales",                 jour:25, insais:false, pc:'full', impos:true,  chip:"Allocations familiales"},
+  pension:     {l:"Pension alimentaire reçue",              jour:1,  insais:false, pc:'full', impos:true,  chip:"Pension alimentaire"},
+  autre:       {l:"Autre revenu",                           jour:1,  insais:false, pc:'full', impos:true}
 };
 const REV_AI=['rente_ai','api','rente_enfant','assistance'];
 
-// Catégories de charges. prio : 1 indispensable, 2 important, 3 à revoir
+// Catégories de charges, réparties en 3 onglets (g). prio : 1 indispensable, 2 important, 3 à revoir
 const CAT={
-  logement: {l:"Loyer et charges",               prio:1, jour:1, chip:"Loyer"},
-  lamal:    {l:"Caisse maladie (LAMal)",          prio:1, jour:1, chip:"Caisse maladie"},
-  energie:  {l:"Électricité, chauffage",          prio:1, jour:1, freq:'trimestriel', chip:"Électricité"},
-  sante:    {l:"Santé (franchise, médicaments…)", prio:1, jour:1, freq:'annuel', chip:"Frais médicaux"},
-  transport:{l:"Transports",                      prio:2, jour:1, chip:"Abonnement transports"},
-  telecom:  {l:"Téléphone, internet",             prio:2, jour:1, chip:"Téléphone"},
-  assurance:{l:"Assurance ménage, RC",            prio:2, jour:1, freq:'annuel', chip:"Assurance ménage/RC"},
-  impots:   {l:"Impôts",                          prio:2, jour:1, chip:"Impôts"},
-  serafe:   {l:"Redevance radio-TV (Serafe)",     prio:2, jour:1, freq:'annuel', chip:"Serafe"},
-  enfants:  {l:"Enfants (crèche, école, cantine)",prio:2, jour:1, chip:"Enfants"},
-  abonnement:{l:"Abonnements, streaming, loisirs",prio:3, jour:1, chip:"Abonnements"},
-  autre:    {l:"Autre",                            prio:3, jour:1}
+  logement:  {g:'factures', l:"Loyer et charges",                prio:1, jour:1, chip:"Loyer"},
+  energie:   {g:'factures', l:"Électricité, chauffage",          prio:1, freq:'trimestriel', chip:"Électricité"},
+  sante:     {g:'factures', l:"Santé (franchise, médicaments…)", prio:1, freq:'annuel', chip:"Frais médicaux"},
+  transport: {g:'factures', l:"Transports publics",              prio:2, chip:"Abonnement transports"},
+  vehicule:  {g:'factures', l:"Voiture (essence, entretien, parking)", prio:2, chip:"Frais de voiture"},
+  telecom:   {g:'factures', l:"Téléphone, internet",             prio:2, chip:"Téléphone"},
+  serafe:    {g:'factures', l:"Redevance radio-TV (Serafe)",     prio:2, freq:'annuel', chip:"Serafe"},
+  enfants:   {g:'factures', l:"Enfants (crèche, école, cantine)",prio:2, chip:"Enfants"},
+  abonnement:{g:'factures', l:"Abonnements, streaming, loisirs", prio:3, chip:"Abonnements"},
+  autre:     {g:'factures', l:"Autre",                            prio:3},
+  lamal:     {g:'assurances', l:"Caisse maladie de base (LAMal)", prio:1, chip:"Caisse maladie de base",
+    notice:"Résiliation pour le 1er janvier : la lettre doit arriver avant le 30 novembre. Avec la franchise de CHF 300, changement aussi possible au 30 juin (lettre avant le 31 mars).",
+    tip:"Toutes les caisses remboursent exactement la même chose pour l'assurance de base : seule la prime change. Un modèle « médecin de famille » ou « télémédecine » coûte souvent 10 à 20 % de moins.",
+    links:[["Priminfo (OFSP, officiel)","https://www.priminfo.admin.ch/fr"]]},
+  lamal_compl:{g:'assurances', l:"Assurance maladie complémentaire", prio:3, chip:"Complémentaire",
+    notice:"En général 3 mois avant la fin de l'année (voir le contrat). Attention : une nouvelle complémentaire demande souvent un questionnaire de santé.",
+    tip:"Elle n'est pas obligatoire. Si le budget est serré, demandez-vous ce qu'elle vous rembourse vraiment. Mais réfléchissez avant de la résilier : avec des problèmes de santé, il peut être impossible d'y revenir."},
+  menage_rc: {g:'assurances', l:"Assurance ménage et RC privée",  prio:2, freq:'annuel', chip:"Ménage & RC",
+    notice:"En général 3 mois avant l'échéance du contrat. Résiliation aussi possible après un sinistre ou une hausse de prime.",
+    tip:"La responsabilité civile (RC) privée est vivement conseillée et souvent exigée par le bail : elle coûte peu et protège de très gros montants. Regrouper ménage + RC chez le même assureur donne souvent un rabais."},
+  voiture_ass:{g:'assurances', l:"Assurance voiture (RC, casco)",  prio:2, freq:'annuel', chip:"Assurance voiture",
+    notice:"En général 3 mois avant l'échéance. Résiliation aussi possible après un sinistre ou une hausse de prime.",
+    tip:"La RC voiture est obligatoire. Pour une voiture de plus de 6 à 8 ans, une casco partielle suffit souvent. Comparez chaque année."},
+  protection_juridique:{g:'assurances', l:"Protection juridique",   prio:3, freq:'annuel', chip:"Protection juridique",
+    notice:"En général 3 mois avant l'échéance du contrat.",
+    tip:"Vérifiez qu'elle couvre les litiges avec les assurances sociales (AI). Pro Infirmis, Procap et Inclusion Handicap conseillent aussi sur l'AI, gratuitement ou pour les membres."},
+  assurance_autre:{g:'assurances', l:"Autre assurance",            prio:3, chip:"Autre assurance",
+    notice:"Vérifiez le délai de résiliation sur votre police (souvent 3 mois avant l'échéance).",
+    tip:"Assurance voyage, animaux, appareils… souvent peu utiles : vérifiez si vous êtes déjà couvert·e ailleurs (carte de crédit, ménage)."},
+  impot_cc:     {g:'impots', l:"Impôts cantonaux et communaux (facture unique)", prio:2, chip:"Cantonal + communal"},
+  impot_canton: {g:'impots', l:"Impôt cantonal",                prio:2, chip:"Cantonal"},
+  impot_commune:{g:'impots', l:"Impôt communal",                prio:2, chip:"Communal"},
+  impot_federal:{g:'impots', l:"Impôt fédéral direct",          prio:2, freq:'annuel', chip:"Fédéral"},
+  impot_vehicule:{g:'impots', l:"Taxe sur le véhicule (plaques)",prio:2, freq:'annuel', chip:"Taxe voiture"}
 };
+const IMPOTS_REMPLACES=['impot_cc','impot_canton','impot_commune','impot_federal']; // remplacés par le calculateur quand il est actif
+const GROUPES={factures:'Factures', assurances:'Assurances', impots:'Impôts'};
 const PRIO_LBL={1:"Indispensable",2:"Important",3:"À revoir"};
 const PRIO_PILL={1:"green",2:"blue",3:"orange"};
 
@@ -1071,61 +1269,100 @@ const DETTE_TYPES={
   autre:    {l:"Autre",                      prio:3, pourquoi:""}
 };
 
-const CANTONS={AG:"Argovie",AI:"Appenzell Rh.-Int.",AR:"Appenzell Rh.-Ext.",BE:"Berne",BL:"Bâle-Campagne",BS:"Bâle-Ville",FR:"Fribourg",GE:"Genève",GL:"Glaris",GR:"Grisons",JU:"Jura",LU:"Lucerne",NE:"Neuchâtel",NW:"Nidwald",OW:"Obwald",SG:"Saint-Gall",SH:"Schaffhouse",SO:"Soleure",SZ:"Schwytz",TG:"Thurgovie",TI:"Tessin",UR:"Uri",VD:"Vaud",VS:"Valais",ZG:"Zoug",ZH:"Zurich"};
+const PROJ_TYPES={
+  cadeaux:     {l:"Cadeaux de Noël",            rec:true,  mois:12, chip:"Cadeaux de Noël"},
+  anniversaires:{l:"Anniversaires",             rec:true,  mois:null, chip:"Anniversaires"},
+  voyage:      {l:"Vacances / voyage",          rec:false, chip:"Vacances"},
+  voiture:     {l:"Voiture",                    rec:false, chip:"Voiture"},
+  meubles:     {l:"Meubles, électroménager",    rec:false, chip:"Meubles, électroménager"},
+  sante:       {l:"Dentiste, lunettes",         rec:false, chip:"Dentiste, lunettes"},
+  demenagement:{l:"Déménagement",               rec:false, chip:"Déménagement"},
+  formation:   {l:"Formation, cours",           rec:false, chip:"Formation"},
+  fete:        {l:"Fête, événement",            rec:false, chip:"Fête"},
+  informatique:{l:"Téléphone, ordinateur",      rec:false, chip:"Téléphone, ordinateur"},
+  autre:       {l:"Autre projet",               rec:false}
+};
+const COMPTE_TYPES={
+  courant:  {l:"Compte courant (salaire / rente)", chip:"Compte courant"},
+  factures: {l:"Compte « factures »",             chip:"Compte factures"},
+  epargne:  {l:"Compte épargne",                   chip:"Compte épargne"},
+  bloque:   {l:"Épargne bloquée (on n'y touche pas)", chip:"Épargne bloquée"},
+  cash:     {l:"Cash, porte-monnaie",              chip:"Cash"},
+  pilier3a: {l:"3e pilier (3a)",                   chip:"3e pilier"},
+  bien:     {l:"Bien de valeur (voiture…)",        chip:"Voiture ou bien de valeur"},
+  autre:    {l:"Autre"}
+};
+
+const CANTONS={AG:["Argovie",9],AI:["Appenzell Rh.-Int.",7],AR:["Appenzell Rh.-Ext.",9],BE:["Berne",12],BL:["Bâle-Campagne",11],BS:["Bâle-Ville",11],
+  FR:["Fribourg",11],GE:["Genève",12],GL:["Glaris",9],GR:["Grisons",9],JU:["Jura",13],LU:["Lucerne",8],NE:["Neuchâtel",13],NW:["Nidwald",6],
+  OW:["Obwald",7],SG:["Saint-Gall",9],SH:["Schaffhouse",9],SO:["Soleure",11],SZ:["Schwytz",6],TG:["Thurgovie",9],TI:["Tessin",10],UR:["Uri",7],
+  VD:["Vaud",12],VS:["Valais",10],ZG:["Zoug",5],ZH:["Zurich",8]};  // 2e valeur : niveau d'imposition indicatif (10 = moyen)
 
 /* =================== ÉTAT =================== */
 const LS_KEY='budget_essentiel_v1';
 let state=blankState();
 function blankState(){
-  return {v:1,
-    profil:{menage:'seul',enfantsPetits:'',enfantsGrands:'',canton:'',region:'1',fortune:'',fauteuil:false,soldeCompte:''},
-    revenus:[], charges:[], quotidien:[], dettes:[],
-    reserve:{objectif:'',actuel:'',mensuel:''},
+  return {v:2,
+    profil:{menage:'seul',enfantsPetits:'',enfantsGrands:'',canton:'',region:'1',fortune:'',fauteuil:false,soldeCompte:'',jourEpargne:''},
+    revenus:[], charges:[], quotidien:[], dettes:[], epargne:[], projets:[], comptes:[], historique:[],
+    reserve:{objectif:'',actuel:'',mensuel:'',jour:''},
+    impots:{actif:false,revenu:'',deductions:'',tauxCC:'',dernier:'',jour:''},
     pc:{loyer:'',lamal:''},
-    aides:{},      // { cléAide: 'ok' | 'todo' | 'no' }
-    suivi:{}       // { 'AAAA-MM': {dep:[{id,date,montant,note}], recu:{id:montant|true}, paye:{id:true}} }
+    aides:{}, suivi:{}
   };
 }
-const FIELDS={profil:['menage','enfantsPetits','enfantsGrands','canton','region','fortune','fauteuil','soldeCompte'],
-  reserve:['objectif','actuel','mensuel'], pc:['loyer','lamal']};
+const FIELDS={profil:['menage','enfantsPetits','enfantsGrands','canton','region','fortune','fauteuil','soldeCompte','jourEpargne'],
+  reserve:['objectif','actuel','mensuel','jour'], pc:['loyer','lamal'], impots:['actif','revenu','deductions','tauxCC','dernier','jour']};
+const LISTES=['revenus','charges','quotidien','dettes','epargne','projets','comptes'];
 function normalizeState(s){
   const b=blankState(); s=Object.assign(b,s||{});
   Object.keys(FIELDS).forEach(k=>{ s[k]=Object.assign(blankState()[k], s[k]||{}); });
-  ['revenus','charges','quotidien','dettes'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; s[k].forEach(it=>{ if(!it.id) it.id=uid(); }); });
+  LISTES.forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; s[k].forEach(it=>{ if(!it.id) it.id=uid(); }); });
+  // Anciennes catégories (version 1)
+  s.charges.forEach(c=>{ if(c.cat==='impots') c.cat='impot_cc'; if(c.cat==='assurance') c.cat='menage_rc'; if(!CAT[c.cat]) c.cat='autre'; });
+  if(!Array.isArray(s.historique)) s.historique=[];
+  s.historique=s.historique.filter(h=>h&&/^\d{4}-\d{2}$/.test(h.mois)).sort((a,b)=>a.mois.localeCompare(b.mois));
   if(!s.aides||typeof s.aides!=='object') s.aides={};
   if(!s.suivi||typeof s.suivi!=='object'||Array.isArray(s.suivi)) s.suivi={};
   for(const k in s.suivi){ const r=s.suivi[k]; if(!r||typeof r!=='object'){ delete s.suivi[k]; continue; }
     r.dep=Array.isArray(r.dep)?r.dep:[]; r.recu=r.recu||{}; r.paye=r.paye||{}; }
+  s.v=2;
   return s;
 }
 
 /* =================== OUTILS =================== */
-const CHF=n=>"CHF "+(Math.round(n)).toLocaleString('fr-CH').replace(/[\s  ]/g,"'")+".–";
-const CHF0=n=>CHF(Math.max(0,n));
+const fmt=n=>Math.round(n).toLocaleString('fr-CH').replace(/[\s  ]/g,"'");
+const CHF=n=>"CHF "+fmt(n)+".–";
 const num=v=>{ const n=parseFloat(v); return isNaN(n)?0:n; };
 const uid=()=>Math.random().toString(36).slice(2,10);
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function setText(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
 function setHTML(id,v){ const e=document.getElementById(id); if(e) e.innerHTML=v; }
 function monthlyOf(it){ return num(it.amount)*FREQ[it.freq||'mensuel']/12; }
+const estMensuel=c=>FREQ[c.freq||'mensuel']>=12;
 function freqOptions(val,keys){ return (keys||Object.keys(FREQ)).map(k=>`<option value="${k}" ${k===val?'selected':''}>${FREQ_LABEL[k]}</option>`).join(''); }
-function jourOptions(val){ let h=`<option value="">—</option>`; for(let d=1;d<=31;d++) h+=`<option value="${d}" ${String(d)===String(val)?'selected':''}>${d}</option>`; return h; }
+function jourOptions(val,auto){ let h=`<option value="">${auto||'—'}</option>`; for(let d=1;d<=31;d++) h+=`<option value="${d}" ${String(d)===String(val)?'selected':''}>${d}</option>`; return h; }
+function moisOptions(val){ return `<option value="">—</option>`+MOIS.map((m,i)=>`<option value="${i+1}" ${String(i+1)===String(val)?'selected':''}>${m}</option>`).join(''); }
 function moisCle(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 function moisLabel(k){ const [y,m]=k.split('-').map(Number); const s=new Date(y,m-1,1).toLocaleDateString('fr-CH',{month:'long',year:'numeric'}); return s.charAt(0).toUpperCase()+s.slice(1); }
 function joursDansMois(k){ const [y,m]=k.split('-').map(Number); return new Date(y,m,0).getDate(); }
 function has(type){ return state.revenus.some(r=>r.type===type && num(r.amount)>0); }
 function nbEnfants(){ return num(state.profil.enfantsPetits)+num(state.profil.enfantsGrands); }
-// Montant « sûr » d'un revenu : le mois le plus bas s'il varie
 function surOf(r){ const m=monthlyOf(r); if(!r.variable) return m; const min=r.min===''||r.min==null?null:num(r.min); return min==null?m:min*FREQ[r.freq||'mensuel']/12; }
+function interp(t,x){ if(x<=t[0][0]) return t[0][1]; for(let i=1;i<t.length;i++){ if(x<=t[i][0]){ const [x0,y0]=t[i-1],[x1,y1]=t[i]; return y0+(y1-y0)*(x-x0)/(x1-x0); } } return t[t.length-1][1]; }
+function moisEntre(cle){ // nombre de mois entre maintenant et « AAAA-MM »
+  if(!/^\d{4}-\d{2}$/.test(cle||'')) return null;
+  const [y,m]=cle.split('-').map(Number), n=new Date(); return (y*12+m)-(n.getFullYear()*12+n.getMonth()+1);
+}
 
 /* =================== NAVIGATION =================== */
 const STEPS=[[1,"Mon argent","Argent"],[2,"Mes dépenses","Dépenses"],[3,"Mon mois","Mon mois"],
-  [4,"Mes droits","Droits"],[5,"Dettes & réserve","Dettes"],[6,"Aide & contacts","Aide"]];
+  [4,"Mes droits","Droits"],[5,"Épargne & patrimoine","Épargne"],[6,"Aide & contacts","Aide"]];
 const TABS=[["situation","Ma situation",1],["revenus","Mes revenus",1],
-  ["charges","Factures & charges",2],["quotidien","Vie quotidienne",2],
+  ["charges","Factures",2],["assurances","Assurances",2],["impots","Impôts",2],["quotidien","Vie quotidienne",2],["grosses","Grosses factures",2],
   ["bilan","Mon budget",3],["calendrier","Jour par jour",3],["suivi","Carnet du mois",3],
   ["aides","Aides à vérifier",4],["pc","Estimation PC",4],
-  ["dettes","Mes dettes",5],["reserve","Réserve & grosses factures",5],
+  ["epargne","Épargne & réserve",5],["projets","Projets de vie",5],["patrimoine","Comptes & fortune",5],["dettes","Dettes",5],
   ["contacts","Où trouver de l'aide",6]];
 const lastTab={};
 function buildTabs(){
@@ -1162,17 +1399,21 @@ function goTab(id,noScroll){
   if(!noScroll) window.scrollTo({top:0,behavior:'smooth'});
 }
 
-/* =================== REVENUS =================== */
+/* =================== AJOUT RAPIDE =================== */
 function buildChips(){
   setHTML('chips_revenus',Object.entries(REV).filter(([k,d])=>d.chip).map(([k,d])=>`<button onclick="addRevenu('${k}')">+ ${d.chip}</button>`).join(''));
-  setHTML('chips_charges',Object.entries(CAT).filter(([k,d])=>d.chip).map(([k,d])=>`<button onclick="addCharge('${k}')">+ ${d.chip}</button>`).join(''));
+  Object.keys(GROUPES).forEach(g=>setHTML('chips_'+g,Object.entries(CAT).filter(([k,d])=>d.g===g&&d.chip).map(([k,d])=>`<button onclick="addCharge('${k}')">+ ${d.chip}</button>`).join('')));
   setHTML('chips_quotidien',QUOTI_CHIPS.map((l,i)=>`<button onclick="addQuotidien(${i})">+ ${l}</button>`).join(''));
+  setHTML('chips_projets',Object.entries(PROJ_TYPES).filter(([k,d])=>d.chip).map(([k,d])=>`<button onclick="addProjet('${k}')">+ ${d.chip}</button>`).join(''));
+  setHTML('chips_comptes',Object.entries(COMPTE_TYPES).filter(([k,d])=>d.chip).map(([k,d])=>`<button onclick="addCompte('${k}')">+ ${d.chip}</button>`).join(''));
 }
+function focusLast(listId){ const l=document.getElementById(listId); const r=l&&l.lastElementChild; const i=r&&r.querySelector('input[type=number]'); if(i) i.focus(); }
+
+/* =================== REVENUS =================== */
 function addRevenu(type){
   state.revenus.push({id:uid(),type,label:'',amount:'',freq:'mensuel',jour:'',variable:type==='salaire'||type==='chomage',min:''});
   renderRevenus(); calc(); focusLast('list_revenus');
 }
-function focusLast(listId){ const l=document.getElementById(listId); const r=l&&l.lastElementChild; const i=r&&r.querySelector('input[type=number]'); if(i) i.focus(); }
 function renderRevenus(){
   const list=document.getElementById('list_revenus');
   list.innerHTML=state.revenus.map((r,i)=>{
@@ -1182,18 +1423,18 @@ function renderRevenus(){
       <div><label>Précision (facultatif)</label><input value="${esc(r.label)}" oninput="updRev(${i},'label',this.value)" placeholder="Ex. employeur, caisse…" aria-label="Précision"></div>
       <div><label>Montant (CHF)</label><input type="number" min="0" value="${esc(r.amount)}" oninput="updRev(${i},'amount',this.value)" aria-label="Montant ${esc(d.l)}"></div>
       <div><label>Fréquence</label><select onchange="updRev(${i},'freq',this.value)" aria-label="Fréquence">${freqOptions(r.freq,['mensuel','hebdomadaire','trimestriel','annuel'])}</select></div>
-      <div><label>Arrive le</label><select onchange="updRev(${i},'jour',this.value)" aria-label="Jour d'arrivée" title="Jour du mois">${jourOptions(r.jour)}</select></div>
+      <div><label>Arrive le</label><select onchange="updRev(${i},'jour',this.value)" aria-label="Jour d'arrivée">${jourOptions(r.jour,'vers le '+d.jour)}</select></div>
       <div class="delcell"><button class="del" onclick="delRev(${i})" title="Supprimer" aria-label="Supprimer ce revenu">✕</button><div class="badge-freq" id="rb_${i}">${CHF(monthlyOf(r))}/mois</div></div>
       <div class="opt">
         <label class="toggle-line"><input type="checkbox" ${r.variable?'checked':''} onchange="updRev(${i},'variable',this.checked,true)"> Le montant change d'un mois à l'autre</label>
         ${r.variable?`<span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="rmin_${i}" style="margin:0">Mois le plus bas (CHF)</label><input type="number" min="0" id="rmin_${i}" value="${esc(r.min)}" oninput="updRev(${i},'min',this.value)"></span>`:''}
         ${d.insais?`<span class="pill green" title="Ce revenu ne peut pas être saisi par l'office des poursuites">Insaisissable</span>`:''}
+        ${d.impos?'':`<span class="pill blue" title="Ce revenu n'est pas soumis à l'impôt">Non imposable</span>`}
       </div>
     </div>`;}).join('') || `<p class="muted">Aucun revenu pour l'instant. Utilisez les boutons ci-dessus.</p>`;
 }
 function updRev(i,f,v,rerender){
   const r=state.revenus[i]; r[f]=v;
-  if(f==='type' && !r.jour) {} // le jour par défaut dépend du type
   if(rerender) renderRevenus();
   else if(f==='amount'||f==='freq') setText('rb_'+i,CHF(monthlyOf(r))+'/mois');
   calc();
@@ -1201,33 +1442,42 @@ function updRev(i,f,v,rerender){
 function delRev(i){ state.revenus.splice(i,1); renderRevenus(); calc(); }
 function jourRev(r){ return num(r.jour)||(REV[r.type]||REV.autre).jour; }
 
-/* =================== CHARGES =================== */
+/* =================== CHARGES (factures, assurances, impôts) =================== */
 function addCharge(cat){
   const d=CAT[cat]||CAT.autre;
-  state.charges.push({id:uid(),cat,label:cat==='autre'?'':d.chip||'',amount:'',freq:d.freq||'mensuel',jour:''});
-  renderCharges(); calc(); focusLast('list_charges');
+  state.charges.push({id:uid(),cat,label:cat==='autre'||cat==='assurance_autre'?'':d.chip||'',amount:'',freq:d.freq||'mensuel',jour:'',mois:'',compagnie:''});
+  renderCharges(); calc(); focusLast('list_'+d.g);
 }
 function chargeHint(c){
-  const f=c.freq||'mensuel';
-  if(FREQ[f]<12 && num(c.amount)>0) return `Facture ${FREQ_LABEL[f].toLowerCase()} de ${CHF(num(c.amount))} : mettez <b>${CHF(monthlyOf(c))}</b> de côté chaque mois pour l'avoir le jour venu.`;
-  if(c.cat==='lamal' && has('pc')) return `Avec des PC, la prime de caisse maladie est en principe payée directement à la caisse par l'office des PC (jusqu'à la prime moyenne du canton). Ne notez ici que ce qui reste à votre charge.`;
-  if(c.cat==='serafe' && has('pc')) return `Avec des PC, vous pouvez être exonéré·e de la redevance Serafe : écrivez à Serafe en joignant votre décision PC.`;
-  return '';
+  const d=CAT[c.cat]||CAT.autre, f=c.freq||'mensuel', h=[];
+  if(!estMensuel(c) && num(c.amount)>0) h.push(`Facture ${FREQ_LABEL[f].toLowerCase()} de ${CHF(num(c.amount))} : <b>${CHF(monthlyOf(c))}</b> mis de côté chaque mois, le ${jourEp(c.jour)}${c.mois?` ; à payer en ${MOIS[c.mois-1]}`:''}.`);
+  if(state.impots.actif && IMPOTS_REMPLACES.includes(c.cat)) h.push(`Le calculateur d'impôts est activé : cette ligne n'est pas comptée dans le budget (la mise de côté du calculateur la remplace).`);
+  if(c.cat==='lamal' && has('pc')) h.push(`Avec des PC, la prime est en principe payée directement à la caisse par l'office des PC (jusqu'à la prime moyenne du canton). Ne notez ici que ce qui reste à votre charge.`);
+  if(c.cat==='serafe' && has('pc')) h.push(`Avec des PC, vous pouvez être exonéré·e de la redevance : écrivez à Serafe en joignant votre décision PC.`);
+  if(c.cat==='impot_vehicule' && CTX && CTX.hasAI) h.push(`Plusieurs cantons réduisent ou suppriment la taxe véhicule pour les personnes en situation de handicap : renseignez-vous auprès du service des automobiles.`);
+  if(d.notice) h.push(`<b>Délai :</b> ${d.notice}`);
+  return h.join('<br>');
 }
 function renderCharges(){
-  const list=document.getElementById('list_charges');
-  list.innerHTML=state.charges.map((c,i)=>{
-    const d=CAT[c.cat]||CAT.autre;
-    return `<div class="row chg">
-      <div><label>Catégorie</label><select onchange="updChg(${i},'cat',this.value,true)" aria-label="Catégorie">${Object.entries(CAT).map(([k,x])=>`<option value="${k}" ${k===c.cat?'selected':''}>${x.l}</option>`).join('')}</select></div>
-      <div><label>Nom</label><input value="${esc(c.label)}" oninput="updChg(${i},'label',this.value)" placeholder="Ex. Swisscom, CFF…" aria-label="Nom de la charge"></div>
-      <div><label>Montant (CHF)</label><input type="number" min="0" value="${esc(c.amount)}" oninput="updChg(${i},'amount',this.value)" aria-label="Montant"></div>
-      <div><label>Fréquence</label><select onchange="updChg(${i},'freq',this.value,true)" aria-label="Fréquence">${freqOptions(c.freq)}</select></div>
-      <div><label>Payé le</label><select onchange="updChg(${i},'jour',this.value)" aria-label="Jour de paiement" title="Jour du mois">${jourOptions(c.jour)}</select></div>
-      <div class="delcell"><button class="del" onclick="delChg(${i})" title="Supprimer" aria-label="Supprimer cette charge">✕</button><div class="badge-freq" id="cb_${i}">${CHF(monthlyOf(c))}/mois</div></div>
-      <div class="opt"><span class="pill ${PRIO_PILL[d.prio]}">${d.prio} · ${PRIO_LBL[d.prio]}</span></div>
-      <div class="row-hint" id="ch_${i}">${chargeHint(c)}</div>
-    </div>`;}).join('') || `<p class="muted">Aucune charge pour l'instant. Commencez par le loyer et la caisse maladie.</p>`;
+  Object.keys(GROUPES).forEach(g=>{
+    const list=document.getElementById('list_'+g); if(!list) return;
+    const items=state.charges.map((c,i)=>({c,i})).filter(x=>(CAT[x.c.cat]||CAT.autre).g===g);
+    const assur=g==='assurances';
+    list.innerHTML=items.map(({c,i})=>{
+      const d=CAT[c.cat]||CAT.autre, mens=estMensuel(c);
+      return `<div class="row chg">
+        <div><label>Catégorie</label><select onchange="updChg(${i},'cat',this.value,true)" aria-label="Catégorie">${Object.entries(CAT).filter(([k,x])=>x.g===g).map(([k,x])=>`<option value="${k}" ${k===c.cat?'selected':''}>${x.l}</option>`).join('')}</select></div>
+        <div><label>${assur?'Compagnie':'Nom'}</label><input value="${esc(c.label)}" oninput="updChg(${i},'label',this.value)" placeholder="${assur?'Ex. Assura, Mobilière…':g==='impots'?'Ex. Acomptes 2026':'Ex. Swisscom, CFF…'}" aria-label="Nom"></div>
+        <div><label>Montant (CHF)</label><input type="number" min="0" value="${esc(c.amount)}" oninput="updChg(${i},'amount',this.value)" aria-label="Montant"></div>
+        <div><label>Fréquence</label><select onchange="updChg(${i},'freq',this.value,true)" aria-label="Fréquence">${freqOptions(c.freq)}</select></div>
+        <div><label>${mens?'Payé le':'Mise de côté le'}</label><select onchange="updChg(${i},'jour',this.value,true)" aria-label="${mens?'Jour de paiement':'Jour de la mise de côté'}">${jourOptions(c.jour,mens?'—':'auto ('+jourEp('')+')')}</select></div>
+        <div class="delcell"><button class="del" onclick="delChg(${i})" title="Supprimer" aria-label="Supprimer cette ligne">✕</button><div class="badge-freq" id="cb_${i}">${CHF(monthlyOf(c))}/mois</div></div>
+        <div class="opt"><span class="pill ${PRIO_PILL[d.prio]}">${d.prio} · ${PRIO_LBL[d.prio]}</span>
+          ${mens?'':`<span style="display:flex;gap:10px;align-items:center"><label style="margin:0" for="cm_${i}">À payer en</label><select id="cm_${i}" style="width:auto" onchange="updChg(${i},'mois',this.value,true)">${moisOptions(c.mois)}</select></span>`}
+          ${d.links?d.links.map(([t,u])=>`<a class="small" href="${u}" target="_blank" rel="noopener">${t}</a>`).join(''):''}</div>
+        <div class="row-hint" id="ch_${i}">${chargeHint(c)}</div>
+      </div>`;}).join('') || `<p class="muted">Rien pour l'instant. Utilisez les boutons ci-dessus.</p>`;
+  });
 }
 function updChg(i,f,v,rerender){
   const c=state.charges[i]; c[f]=v;
@@ -1236,6 +1486,7 @@ function updChg(i,f,v,rerender){
   calc();
 }
 function delChg(i){ state.charges.splice(i,1); renderCharges(); calc(); }
+function compteDansBudget(c){ return !(state.impots.actif && IMPOTS_REMPLACES.includes(c.cat)); }
 
 /* =================== QUOTIDIEN =================== */
 function addQuotidien(i){
@@ -1255,7 +1506,7 @@ function updQuo(i,f,v){ const q=state.quotidien[i]; q[f]=v; setText('qb_'+i,CHF(
 function delQuo(i){ state.quotidien.splice(i,1); renderQuotidien(); calc(); }
 
 /* =================== DETTES =================== */
-function addDette(){ state.dettes.push({id:uid(),nom:'',type:'facture',restant:'',mensualite:'',poursuite:false}); renderDettes(); calc(); }
+function addDette(){ state.dettes.push({id:uid(),nom:'',type:'facture',restant:'',mensualite:'',jour:'',poursuite:false}); renderDettes(); calc(); }
 function renderDettes(){
   const list=document.getElementById('list_dettes');
   list.innerHTML=state.dettes.map((d,i)=>{
@@ -1265,38 +1516,170 @@ function renderDettes(){
       <div><label>Type</label><select onchange="updDet(${i},'type',this.value,true)" aria-label="Type de dette">${Object.entries(DETTE_TYPES).map(([k,x])=>`<option value="${k}" ${k===d.type?'selected':''}>${x.l}</option>`).join('')}</select></div>
       <div><label>Montant dû (CHF)</label><input type="number" min="0" value="${esc(d.restant)}" oninput="updDet(${i},'restant',this.value)" aria-label="Montant dû"></div>
       <div><label>Je rembourse / mois</label><input type="number" min="0" value="${esc(d.mensualite)}" oninput="updDet(${i},'mensualite',this.value)" aria-label="Remboursement mensuel"></div>
-      <div><label>&nbsp;</label><label class="toggle-line" style="min-height:42px"><input type="checkbox" ${d.poursuite?'checked':''} onchange="updDet(${i},'poursuite',this.checked)"> Poursuite</label></div>
+      <div><label>Le</label><select onchange="updDet(${i},'jour',this.value)" aria-label="Jour du remboursement">${jourOptions(d.jour,'auto ('+jourEp('')+')')}</select></div>
       <div class="delcell"><button class="del" onclick="delDet(${i})" title="Supprimer" aria-label="Supprimer cette dette">✕</button></div>
-      <div class="opt"><span class="pill ${PRIO_PILL[t.prio]}">${t.prio===1?'Prioritaire':t.prio===2?'Important':'Peut attendre'}</span><span class="small muted">${t.pourquoi}</span></div>
+      <div class="opt"><label class="toggle-line" style="margin:0"><input type="checkbox" ${d.poursuite?'checked':''} onchange="updDet(${i},'poursuite',this.checked)"> En poursuite</label>
+        <span class="pill ${PRIO_PILL[t.prio]}">${t.prio===1?'Prioritaire':t.prio===2?'Important':'Peut attendre'}</span><span class="small muted">${t.pourquoi}</span></div>
     </div>`;}).join('') || `<p class="muted">Aucune dette notée. Si vous n'en avez pas, tant mieux !</p>`;
 }
 function updDet(i,f,v,rerender){ state.dettes[i][f]=v; if(rerender) renderDettes(); calc(); }
 function delDet(i){ state.dettes.splice(i,1); renderDettes(); calc(); }
 
+/* =================== ÉPARGNE =================== */
+function addEpargne(){ state.epargne.push({id:uid(),label:'',compte:'',montant:'',jour:''}); renderEpargne(); calc(); focusLast('list_epargne'); }
+function renderEpargne(){
+  const comptes=state.comptes.filter(c=>['epargne','bloque','pilier3a'].includes(c.type)).map(c=>c.nom||COMPTE_TYPES[c.type].l);
+  setHTML('list_epargne',state.epargne.map((e,i)=>`<div class="row epg">
+      <div><label>Pour quoi ?</label><input value="${esc(e.label)}" oninput="updEp(${i},'label',this.value)" placeholder="Ex. Épargne de sécurité, pour plus tard…" aria-label="But de l'épargne"></div>
+      <div><label>Vers quel compte</label><input value="${esc(e.compte)}" list="dl_comptes" oninput="updEp(${i},'compte',this.value)" placeholder="Ex. Compte épargne bloqué" aria-label="Compte"></div>
+      <div><label>Montant / mois (CHF)</label><input type="number" min="0" value="${esc(e.montant)}" oninput="updEp(${i},'montant',this.value)" aria-label="Montant mensuel"></div>
+      <div><label>Le</label><select onchange="updEp(${i},'jour',this.value)" aria-label="Jour du virement">${jourOptions(e.jour,'auto ('+jourEp('')+')')}</select></div>
+      <div class="delcell"><button class="del" onclick="delEp(${i})" title="Supprimer" aria-label="Supprimer ce virement">✕</button></div>
+    </div>`).join('')+`<datalist id="dl_comptes">${comptes.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>` || '');
+  if(!state.epargne.length) setHTML('list_epargne',`<p class="muted">Aucun virement d'épargne. Même CHF 10 par mois, c'est un début.</p>`);
+}
+function updEp(i,f,v){ state.epargne[i][f]=v; calc(); }
+function delEp(i){ state.epargne.splice(i,1); renderEpargne(); calc(); }
+
+/* =================== PROJETS =================== */
+function prochaineDate(p){ // pour un projet qui revient chaque année : prochaine occurrence du même mois
+  if(!p.recurrent || !/^\d{4}-\d{2}$/.test(p.date||'') || moisEntre(p.date)>=0) return p.date;
+  const m=+p.date.slice(5,7), n=new Date(), y=(m>=n.getMonth()+1)?n.getFullYear():n.getFullYear()+1;
+  return y+'-'+String(m).padStart(2,'0');
+}
+function analyseProjet(p){
+  const cible=num(p.cible), deja=num(p.deja), reste=Math.max(0,cible-deja), date=prochaineDate(p), mois=moisEntre(date);
+  let mensuel=0, etat='';
+  if(cible<=0) etat='vide';
+  else if(reste<=0) etat='atteint';
+  else if(mois==null) etat='sansdate';
+  else if(mois<0) etat='passe';
+  else { mensuel=reste/Math.max(1,mois); etat='encours'; }
+  return {cible,deja,reste,date,mois,mensuel,etat,pct:cible>0?Math.min(100,deja/cible*100):0};
+}
+function addProjet(type){
+  const d=PROJ_TYPES[type]||PROJ_TYPES.autre, n=new Date();
+  let date='';
+  if(d.mois){ const y=d.mois>=n.getMonth()+1?n.getFullYear():n.getFullYear()+1; date=y+'-'+String(d.mois).padStart(2,'0'); }
+  state.projets.push({id:uid(),type,nom:type==='autre'?'':d.l,cible:'',date,deja:'',jour:'',recurrent:d.rec,inclus:true});
+  renderProjets(); calc(); focusLast('list_projets');
+}
+function renderProjets(){
+  setHTML('list_projets',state.projets.map((p,i)=>`<div class="row proj">
+      <div><label>Projet</label><input value="${esc(p.nom)}" oninput="updPj(${i},'nom',this.value)" placeholder="Ex. Vacances à la mer" aria-label="Nom du projet"></div>
+      <div><label>Type</label><select onchange="updPj(${i},'type',this.value)" aria-label="Type de projet">${Object.entries(PROJ_TYPES).map(([k,x])=>`<option value="${k}" ${k===p.type?'selected':''}>${x.l}</option>`).join('')}</select></div>
+      <div><label>Montant visé (CHF)</label><input type="number" min="0" value="${esc(p.cible)}" oninput="updPj(${i},'cible',this.value)" aria-label="Montant visé"></div>
+      <div><label>Pour quand ?</label><input type="month" value="${esc(p.date)}" onchange="updPj(${i},'date',this.value)" aria-label="Date du projet"></div>
+      <div><label>Déjà de côté (CHF)</label><input type="number" min="0" value="${esc(p.deja)}" oninput="updPj(${i},'deja',this.value)" aria-label="Déjà économisé"></div>
+      <div class="delcell"><button class="del" onclick="delPj(${i})" title="Supprimer" aria-label="Supprimer ce projet">✕</button></div>
+      <div class="opt">
+        <label class="toggle-line" style="margin:0"><input type="checkbox" ${p.inclus?'checked':''} onchange="updPj(${i},'inclus',this.checked)"> Compter dans mon budget</label>
+        <label class="toggle-line" style="margin:0"><input type="checkbox" ${p.recurrent?'checked':''} onchange="updPj(${i},'recurrent',this.checked)"> Revient chaque année</label>
+        <span style="display:flex;gap:10px;align-items:center"><label style="margin:0">Mise de côté le</label><select style="width:auto" onchange="updPj(${i},'jour',this.value)" aria-label="Jour de la mise de côté">${jourOptions(p.jour,'auto ('+jourEp('')+')')}</select></span>
+      </div>
+      <div class="proj-out" id="pjo_${i}"></div>
+    </div>`).join('') || `<p class="muted">Aucun projet. Les boutons ci-dessus en proposent quelques-uns.</p>`);
+}
+function projetOut(p){
+  const a=analyseProjet(p);
+  const bar=`<div class="prog"><div style="width:${a.pct}%"></div></div>`;
+  if(a.etat==='vide') return `<span class="muted">Indiquez un montant visé.</span>`;
+  if(a.etat==='atteint') return bar+`<b style="color:var(--vert)">Objectif atteint, bravo !</b>`;
+  if(a.etat==='sansdate') return bar+`<span class="muted">Choisissez une date pour savoir combien mettre de côté chaque mois.</span>`;
+  if(a.etat==='passe') return bar+`<span class="muted">La date est passée : choisissez une nouvelle date ou supprimez le projet.</span>`;
+  return bar+`Il manque ${CHF(a.reste)} : mettez <b>${CHF(a.mensuel)} par mois</b> de côté pendant ${Math.max(1,a.mois)} mois${p.recurrent?` (jusqu'en ${MOIS[+a.date.slice(5,7)-1]} ${a.date.slice(0,4)})`:''}.`;
+}
+function updPj(i,f,v){ state.projets[i][f]=v; calc(); }
+function delPj(i){ state.projets.splice(i,1); renderProjets(); calc(); }
+
+/* =================== COMPTES & FORTUNE =================== */
+function addCompte(type){ const d=COMPTE_TYPES[type]||COMPTE_TYPES.autre; state.comptes.push({id:uid(),type,nom:type==='autre'?'':d.chip||'',solde:''}); renderComptes(); calc(); focusLast('list_comptes'); }
+function renderComptes(){
+  setHTML('list_comptes',state.comptes.map((c,i)=>`<div class="row cpt">
+      <div><label>Nom</label><input value="${esc(c.nom)}" oninput="updCpt(${i},'nom',this.value)" placeholder="Ex. PostFinance, Raiffeisen…" aria-label="Nom du compte"></div>
+      <div><label>Type</label><select onchange="updCpt(${i},'type',this.value)" aria-label="Type de compte">${Object.entries(COMPTE_TYPES).map(([k,x])=>`<option value="${k}" ${k===c.type?'selected':''}>${x.l}</option>`).join('')}</select></div>
+      <div><label>Solde (CHF)</label><input type="number" value="${esc(c.solde)}" oninput="updCpt(${i},'solde',this.value)" aria-label="Solde"></div>
+      <div class="delcell"><button class="del" onclick="delCpt(${i})" title="Supprimer" aria-label="Supprimer ce compte">✕</button></div>
+    </div>`).join('') || `<p class="muted">Aucun compte noté.</p>`);
+}
+function updCpt(i,f,v){ state.comptes[i][f]=v; calc(); }
+function delCpt(i){ state.comptes.splice(i,1); renderComptes(); calc(); }
+function enregistrerMois(){
+  const C=CTX, k=moisCle(new Date()), snap={mois:k,actifs:Math.round(C.actifs),dettes:Math.round(C.dettesTotal),nette:Math.round(C.nette)};
+  state.historique=state.historique.filter(h=>h.mois!==k); state.historique.push(snap);
+  state.historique.sort((a,b)=>a.mois.localeCompare(b.mois)); calc();
+}
+function delHist(k){ state.historique=state.historique.filter(h=>h.mois!==k); calc(); }
+
 /* =================== CALCULS =================== */
 let CTX=null;
+function jourPrincipal(){
+  const gros=state.revenus.filter(r=>FREQ[r.freq||'mensuel']===12).sort((a,b)=>surOf(b)-surOf(a))[0];
+  return gros?jourRev(gros):1;
+}
+function jourEp(v){ return num(v)||num(state.profil.jourEpargne)||jourPrincipal(); }
 function compute(){
   const S=state, C={};
   C.revSur=S.revenus.reduce((s,r)=>s+surOf(r),0);
   C.revMoy=S.revenus.reduce((s,r)=>s+monthlyOf(r),0);
   C.revInsais=S.revenus.filter(r=>(REV[r.type]||REV.autre).insais).reduce((s,r)=>s+monthlyOf(r),0);
-  C.chg=S.charges.reduce((s,c)=>s+monthlyOf(c),0);
-  C.prio={1:0,2:0,3:0}; S.charges.forEach(c=>{ C.prio[(CAT[c.cat]||CAT.autre).prio]+=monthlyOf(c); });
-  C.provisions=S.charges.filter(c=>FREQ[c.freq||'mensuel']<12).reduce((s,c)=>s+monthlyOf(c),0);
+  const charges=S.charges.filter(compteDansBudget);
+  C.grp={factures:0,assurances:0,impots:0};
+  charges.forEach(c=>{ C.grp[(CAT[c.cat]||CAT.autre).g]+=monthlyOf(c); });
+  C.prio={1:0,2:0,3:0}; charges.forEach(c=>{ C.prio[(CAT[c.cat]||CAT.autre).prio]+=monthlyOf(c); });
+  C.provisions=charges.filter(c=>!estMensuel(c)).reduce((s,c)=>s+monthlyOf(c),0);
+  C.hasAI=REV_AI.some(has); C.hasPC=has('pc'); C.hasAPI=has('api');
+  C.enfants=nbEnfants();
+  C.loyerMois=S.charges.filter(c=>c.cat==='logement').reduce((s,c)=>s+monthlyOf(c),0);
+  C.lamalMois=S.charges.filter(c=>c.cat==='lamal').reduce((s,c)=>s+monthlyOf(c),0);
+  C.impots=computeImpots(C);
+  C.impProv=S.impots.actif?C.impots.total/12:0;
+  C.prio[2]+=C.impProv;
+  C.chg=charges.reduce((s,c)=>s+monthlyOf(c),0)+C.impProv;
   C.dettesMois=S.dettes.reduce((s,d)=>s+num(d.mensualite),0);
   C.dettesTotal=S.dettes.reduce((s,d)=>s+num(d.restant),0);
   C.reserveMois=num(S.reserve.mensuel);
-  C.reste=C.revSur-C.chg-C.dettesMois-C.reserveMois;
+  C.epargneMois=S.epargne.reduce((s,e)=>s+num(e.montant),0);
+  C.projetsA=S.projets.map(analyseProjet);
+  C.projetsMois=S.projets.reduce((s,p,i)=>s+(p.inclus?C.projetsA[i].mensuel:0),0);
+  C.projetsHors=S.projets.reduce((s,p,i)=>s+(!p.inclus?C.projetsA[i].mensuel:0),0);
+  C.misDeCote=C.reserveMois+C.epargneMois+C.projetsMois;
+  C.reste=C.revSur-C.chg-C.dettesMois-C.misDeCote;
   C.quoti=S.quotidien.reduce((s,q)=>s+monthlyOf(q),0);
   C.solde=C.reste-C.quoti;
-  C.loyerMois=S.charges.filter(c=>c.cat==='logement').reduce((s,c)=>s+monthlyOf(c),0);
-  C.lamalMois=S.charges.filter(c=>c.cat==='lamal').reduce((s,c)=>s+monthlyOf(c),0);
-  C.hasAI=REV_AI.some(has); C.hasPC=has('pc'); C.hasAPI=has('api');
-  C.enfants=nbEnfants();
+  // Patrimoine
+  C.actifs=S.comptes.reduce((s,c)=>s+num(c.solde),0);
+  C.nette=C.actifs-C.dettesTotal;
+  C.fortunePC=S.profil.fortune!==''?num(S.profil.fortune):Math.max(0,C.nette);
   C.pc=computePC(C);
   C.cal=computeCalendrier(C);
   C.minVital=computeMinVital(C);
   return C;
+}
+
+/* ----- Impôts (estimation) ----- */
+function ifd(taxable,couple){
+  const L=LEGAL.impots, b=couple?L.ifdCouple:L.ifdSeul, plaf=couple?L.ifdCouplePlafond:L.ifdSeulPlafond;
+  if(taxable>=plaf) return taxable*0.115;
+  let r=b[0]; for(const x of b) if(taxable>=x[0]) r=x;
+  return Math.max(0,r[1]+(taxable-r[0])*r[2]/100);
+}
+function computeImpots(C){
+  const L=LEGAL.impots, I=state.impots, P=state.profil, couple=P.menage==='couple', kids=nbEnfants(), famille=couple||kids>0;
+  let revAuto=0, salaire=0;
+  state.revenus.forEach(r=>{ const d=REV[r.type]||REV.autre; if(d.impos) revAuto+=monthlyOf(r)*12; if(r.type==='salaire') salaire+=monthlyOf(r)*12; });
+  const revenu=I.revenu!==''?num(I.revenu):revAuto;
+  const fp=salaire>0?Math.min(salaire,Math.max(L.fraisPro.min,Math.min(L.fraisPro.max,salaire*L.fraisPro.taux/100))):0;
+  const dedAuto=fp+(couple?L.assurances.couple:L.assurances.seul)+L.assurances.enfant*kids+L.enfant*kids;
+  const deductions=I.deductions!==''?num(I.deductions):dedAuto;
+  const taxable=Math.max(0,revenu-deductions);
+  const niveau=(CANTONS[P.canton]||[null,10])[1];
+  const tauxAuto=interp(L.courbeCC,famille?taxable/L.splitting:taxable)*niveau/10;
+  const taux=I.tauxCC!==''?num(I.tauxCC):tauxAuto;
+  const fed=ifd(taxable,famille), cc=taxable*taux/100;
+  const dernier=num(I.dernier);
+  const total=dernier>0?dernier:fed+cc;
+  return {revAuto,revenu,salaire,fp,dedAuto,deductions,taxable,niveau,tauxAuto,taux,fed,cc,dernier,total,famille};
 }
 
 /* ----- Prestations complémentaires (estimation simplifiée) ----- */
@@ -1312,13 +1695,12 @@ function computePC(C){
   const loyerSaisi=state.pc.loyer!==''?num(state.pc.loyer):C.loyerMois;
   const loyerAn=loyerSaisi*12, loyerReconnu=Math.min(loyerAn,loyerMax);
   const lamalAn=(state.pc.lamal!==''?num(state.pc.lamal):C.lamalMois)*12;
-  // Revenus pris en compte
   let revFull=0, gain=0;
   state.revenus.forEach(r=>{ const d=REV[r.type]||REV.autre, an=monthlyOf(r)*12;
     if(d.pc==='full') revFull+=an; else if(d.pc==='gain') gain+=an; });
   const franchiseGain=famille?L.franchiseGain.famille:L.franchiseGain.seul;
   const gainCompte=Math.max(0,gain-franchiseGain)*L.partGain;
-  const fortune=num(P.fortune);
+  const fortune=C.fortunePC;
   const franchiseF=(couple?L.franchiseFortune.couple:L.franchiseFortune.seul)+L.franchiseFortune.enfant*kids;
   const partF=Math.max(0,fortune-franchiseF)/L.partFortuneAI;
   const seuil=(couple?L.seuilFortune.couple:L.seuilFortune.seul)+L.seuilFortune.enfant*kids;
@@ -1328,31 +1710,31 @@ function computePC(C){
   if(tropFortune) pcAn=0;
   else if(pcAn>0 && pcAn<lamalAn){ pcAn=lamalAn; garantie=true; }
   pcAn=Math.max(0,pcAn);
-  const verseAn=Math.max(0,pcAn-lamalAn); // la part « prime » va directement à la caisse maladie
+  const verseAn=Math.max(0,pcAn-lamalAn);
   return {besoins,loyerMax,loyerAn,loyerReconnu,lamalAn,revFull,gain,franchiseGain,gainCompte,fortune,franchiseF,partF,seuil,tropFortune,
     depenses,revenus,pcAn,garantie,verseMois:verseAn/12,pcMois:pcAn/12,personnes,loyerDepasse:loyerAn>loyerMax,concubin:P.menage==='concubin'};
 }
 
-/* ----- Calendrier du mois ----- */
+/* ----- Calendrier du mois et ordres permanents ----- */
 function computeCalendrier(C){
-  const cle=moisCle(new Date()), nb=joursDansMois(cle), ev=[];
-  // Jour où le plus gros revenu arrive : on y place l'épargne et les remboursements
-  const gros=state.revenus.filter(r=>FREQ[r.freq||'mensuel']===12).sort((a,b)=>surOf(b)-surOf(a))[0];
-  const jourPrincipal=gros?Math.min(jourRev(gros),nb):1;
+  const cle=moisCle(new Date()), nb=joursDansMois(cle), ev=[], ordres=[];
+  const J=v=>Math.min(jourEp(v),nb);
   state.revenus.forEach(r=>{
     const d=REV[r.type]||REV.autre, nom=r.label?`${d.l} (${r.label})`:d.l, f=r.freq||'mensuel';
     if(f==='hebdomadaire'){ const m=r.variable&&r.min!==''?num(r.min):num(r.amount); for(let j=Math.min(jourRev(r),7);j<=nb;j+=7) ev.push({j,nom,m}); }
-    else if(f==='mensuel') ev.push({j:Math.min(jourRev(r),nb),nom,m:surOf(r)});
-    else ev.push({j:Math.min(jourRev(r),nb),nom:nom+' (part mensuelle)',m:surOf(r)});
+    else ev.push({j:Math.min(jourRev(r),nb),nom:f==='mensuel'?nom:nom+' (part mensuelle)',m:surOf(r)});
   });
-  state.charges.forEach(c=>{
-    const d=CAT[c.cat]||CAT.autre, nom=c.label||d.l, f=c.freq||'mensuel', j=Math.min(num(c.jour)||d.jour||1,nb);
-    if(f==='mensuel') ev.push({j,nom,m:-monthlyOf(c)});
-    else if(f==='hebdomadaire'){ for(let k=j>7?1:j;k<=nb;k+=7) ev.push({j:k,nom,m:-num(c.amount)}); }
-    else ev.push({j:jourPrincipal,nom:`Mise de côté : ${nom}`,m:-monthlyOf(c)});
+  state.charges.filter(compteDansBudget).forEach(c=>{
+    const d=CAT[c.cat]||CAT.autre, nom=c.label||d.l, f=c.freq||'mensuel';
+    if(f==='mensuel'){ const j=Math.min(num(c.jour)||d.jour||1,nb); ev.push({j,nom,m:-monthlyOf(c)}); if(c.cat==='logement') ordres.push({j,quoi:nom,vers:'Gérance / propriétaire',m:monthlyOf(c)}); }
+    else if(f==='hebdomadaire'){ const j=num(c.jour)||1; for(let k=((j-1)%7)+1;k<=nb;k+=7) ev.push({j:k,nom,m:-num(c.amount)}); }
+    else { const j=J(c.jour); ev.push({j,nom:`Mise de côté : ${nom}`,m:-monthlyOf(c)}); ordres.push({j,quoi:nom,vers:'Compte « factures »',m:monthlyOf(c)}); }
   });
-  if(C.dettesMois>0) ev.push({j:jourPrincipal,nom:'Remboursements de dettes',m:-C.dettesMois});
-  if(C.reserveMois>0) ev.push({j:jourPrincipal,nom:'Réserve pour imprévus',m:-C.reserveMois});
+  if(C.impProv>0){ const j=J(state.impots.jour); ev.push({j,nom:'Mise de côté : impôts (calculateur)',m:-C.impProv}); ordres.push({j,quoi:'Impôts',vers:'Compte « factures »',m:C.impProv}); }
+  state.dettes.filter(d=>num(d.mensualite)>0).forEach(d=>{ const j=J(d.jour), nom=d.nom||(DETTE_TYPES[d.type]||DETTE_TYPES.autre).l; ev.push({j,nom:`Remboursement : ${nom}`,m:-num(d.mensualite)}); ordres.push({j,quoi:'Remboursement',vers:nom,m:num(d.mensualite)}); });
+  if(C.reserveMois>0){ const j=J(state.reserve.jour); ev.push({j,nom:'Réserve pour imprévus',m:-C.reserveMois}); ordres.push({j,quoi:'Réserve pour imprévus',vers:'Compte réserve',m:C.reserveMois}); }
+  state.epargne.filter(e=>num(e.montant)>0).forEach(e=>{ const j=J(e.jour); ev.push({j,nom:`Épargne : ${e.label||'épargne'}`,m:-num(e.montant)}); ordres.push({j,quoi:e.label||'Épargne',vers:e.compte||'Compte épargne',m:num(e.montant)}); });
+  state.projets.forEach((p,i)=>{ const a=C.projetsA[i]; if(!p.inclus||a.mensuel<=0) return; const j=J(p.jour); ev.push({j,nom:`Projet : ${p.nom||'projet'}`,m:-a.mensuel}); ordres.push({j,quoi:p.nom||'Projet',vers:'Compte projets',m:a.mensuel}); });
   ev.sort((a,b)=>a.j-b.j||b.m-a.m);
   const parJour=C.quoti/nb;
   let solde=0, min=0, jMin=1; const pts=[], rows=[];
@@ -1361,7 +1743,10 @@ function computeCalendrier(C){
     solde-=parJour; if(solde<min){min=solde;jMin=j;}
     pts.push({j,v:solde});
   }
-  return {cle,nb,pts,rows,min,jMin,besoin:Math.max(0,-min),fin:solde,parJour,jourPrincipal};
+  // Ordres permanents regroupés par jour et par compte
+  const grp={}; ordres.forEach(o=>{ const k=o.j+'|'+o.vers; (grp[k]=grp[k]||{j:o.j,vers:o.vers,m:0,quoi:[]}); grp[k].m+=o.m; grp[k].quoi.push(o.quoi); });
+  const ops=Object.values(grp).sort((a,b)=>a.j-b.j);
+  return {cle,nb,pts,rows,min,jMin,besoin:Math.max(0,-min),fin:solde,parJour,jourPrincipal:jourPrincipal(),ops};
 }
 
 /* ----- Minimum vital (poursuites) ----- */
@@ -1387,99 +1772,164 @@ function calc(){
   if(C.revMoy>C.revSur+1) rn+=`<div class="info">Les bons mois, vous recevez en moyenne <b>${CHF(C.revMoy-C.revSur)}</b> de plus que le revenu sûr. Mettez ce surplus dans votre réserve : il servira les mois plus difficiles.</div>`;
   if(has('rente_ai')&&!C.hasPC) rn+=`<div class="info">Vous touchez une rente AI mais pas de prestations complémentaires. Vérifiez si vous y avez droit : <button class="linkbtn" onclick="goTab('pc')">estimer mes PC</button>.</div>`;
   setHTML('rev_notes',rn);
+  // Situation
+  setText('profil_fortuneHelp', state.comptes.length ? `Laissez vide pour reprendre votre fortune nette (${CHF(Math.max(0,C.nette))}, onglet « Comptes & fortune »).` : `Tous vos comptes ensemble, moins vos dettes. Vous pouvez aussi remplir l'onglet « Comptes & fortune ».`);
+  document.getElementById('profil_fortune').placeholder=state.comptes.length?fmt(Math.max(0,C.nette)):'0';
+  majJourSelect('profil_jourEpargne',state.profil.jourEpargne,`Auto : le jour du revenu principal (${C.cal.jourPrincipal})`);
   // Charges
-  setHTML('charges_total',`Total : <b>${CHF(C.chg)}</b> par mois${C.provisions>0?`, dont <b>${CHF(C.provisions)}</b> à mettre de côté pour les factures non mensuelles`:''}.`);
+  const totG=g=>state.charges.filter(c=>(CAT[c.cat]||CAT.autre).g===g&&compteDansBudget(c));
+  const ligneTot=(g,extra)=>{ const it=totG(g), t=it.reduce((s,c)=>s+monthlyOf(c),0)+(extra||0), p=it.filter(c=>!estMensuel(c)).reduce((s,c)=>s+monthlyOf(c),0);
+    return `Total : <b>${CHF(t)}</b> par mois${p>0?`, dont <b>${CHF(p)}</b> à mettre de côté pour les factures non mensuelles`:''}.`; };
+  setHTML('factures_total',ligneTot('factures')); setHTML('assurances_total',ligneTot('assurances'));
+  setHTML('impots_total',ligneTot('impots',C.impProv)+(C.impProv>0?` <span class="small">(avec la mise de côté du calculateur : ${CHF(C.impProv)}/mois)</span>`:''));
+  setHTML('charges_total',`Factures ${CHF(C.grp.factures)} · Assurances ${CHF(C.grp.assurances)} · Impôts ${CHF(C.grp.impots+C.impProv)} → <b>${CHF(C.chg)} par mois</b>.`);
   setText('o_prio1',CHF(C.prio[1])); setText('o_prio2',CHF(C.prio[2])); setText('o_prio3',CHF(C.prio[3]));
   setHTML('charges_notes', C.revSur>0&&C.loyerMois>C.revSur/3 ? `<div class="warn">Votre loyer représente <b>${Math.round(C.loyerMois/C.revSur*100)} %</b> de votre revenu sûr (on conseille souvent un tiers au maximum). Les PC, une aide au logement cantonale ou un logement subventionné peuvent aider : voir <button class="linkbtn" onclick="goTab('aides')">Mes droits</button>.</div>`:'');
   setHTML('quotidien_total',`Total : <b>${CHF(C.quoti)}</b> par mois, soit environ <b>${CHF(C.quoti*12/52)}</b> par semaine.`);
-  renderBilan(C); renderCalendrier(C); renderSuivi(C); renderAides(C); renderPC(C); renderDettesOut(C); renderReserve(C);
+  document.querySelectorAll('[id^="ch_"]').forEach(e=>{ const i=+e.id.slice(3); if(state.charges[i]) e.innerHTML=chargeHint(state.charges[i]); });
+  renderAssurTips(C); renderImpots(C); renderGrosses(C);
+  renderBilan(C); renderCalendrier(C); renderSuivi(C); renderAides(C); renderPC(C); renderDettesOut(C);
+  renderReserve(C); renderEpargneOut(C); renderProjetsOut(C); renderPatrimoine(C);
   document.getElementById('welcome').hidden = state.revenus.length>0 || state.charges.length>0;
   save();
 }
+function majJourSelect(id,val,auto){ const e=document.getElementById(id); if(!e) return; e.innerHTML=jourOptions(val,auto); e.value=val||''; }
+
+function renderAssurTips(C){
+  const t=[], cats=new Set(state.charges.map(c=>c.cat));
+  Object.entries(CAT).filter(([k,d])=>d.g==='assurances').forEach(([k,d])=>{ if(cats.has(k)) t.push(`<div class="prio"><div class="ico info"></div><div><h3>${d.l}</h3><p>${d.tip}</p></div></div>`); });
+  if(!cats.has('menage_rc')) t.push(`<div class="prio"><div class="ico todo"></div><div><h3>Pas de RC privée notée</h3><p>La responsabilité civile privée protège si vous causez un dommage à quelqu'un (dégât d'eau chez le voisin, accident à vélo…). Elle coûte souvent moins de CHF 100 par an et est souvent exigée par le bail.</p></div></div>`);
+  if(C.hasPC) t.push(`<div class="prio"><div class="ico info"></div><div><h3>Avec des PC</h3><p>Gardez en général la franchise de base (CHF 300) et demandez conseil avant de la changer : les PC remboursent la franchise et la quote-part sur présentation des décomptes.</p></div></div>`);
+  else t.push(`<div class="prio"><div class="ico info"></div><div><h3>Franchise de la caisse maladie</h3><p>Si vous avez souvent des frais médicaux, la franchise de CHF 300 revient en général le moins cher au total. Une franchise haute n'est intéressante que si vous êtes rarement malade et pouvez payer CHF 2'500 d'un coup.</p></div></div>`);
+  const m=new Date().getMonth()+1;
+  if(m>=9&&m<=11) t.unshift(`<div class="warn"><b>C'est la période pour changer de caisse maladie.</b> Les nouvelles primes sont connues fin septembre. Pour l'assurance de base, la lettre de résiliation doit arriver avant le <b>30 novembre</b>. Comparez sur <a href="https://www.priminfo.admin.ch/fr" target="_blank" rel="noopener">priminfo.admin.ch</a> (site officiel, gratuit).</div>`);
+  setHTML('assurances_tips',t.join(''));
+}
+
+function renderImpots(C){
+  const I=state.impots, R=C.impots, on=!!I.actif;
+  document.getElementById('imp_switch').classList.toggle('on',on);
+  document.getElementById('imp_zone').classList.toggle('disabled-zone',!on);
+  document.getElementById('impots_revenu').placeholder=fmt(R.revAuto);
+  document.getElementById('impots_deductions').placeholder=fmt(R.dedAuto);
+  document.getElementById('impots_tauxCC').placeholder=R.tauxAuto.toLocaleString('fr-CH',{maximumFractionDigits:1});
+  setText('imp_revenuHelp',`Calculé depuis vos revenus imposables : ${CHF(R.revAuto)} par an. Les PC, l'allocation pour impotent et l'aide sociale ne sont pas imposables.`);
+  setText('imp_dedHelp',`Estimation : ${CHF(R.dedAuto)} (frais professionnels, primes d'assurance${C.enfants?', enfants':''}). Les frais liés au handicap et les frais médicaux non remboursés sont aussi déductibles : ajoutez-les.`);
+  setText('imp_tauxHelp',`Estimation pour ${state.profil.canton&&CANTONS[state.profil.canton]?CANTONS[state.profil.canton][0]:'un canton moyen (choisissez votre canton dans « Ma situation »)'} et votre revenu. Varie selon la commune.`);
+  majJourSelect('impots_jour',I.jour,`Auto (${jourEp('')})`);
+  const parMois=R.total/12;
+  let h=`<div class="hero ${on?'ok':''}"><div class="big">≈ ${CHF(R.total)} par an</div><p>Soit <b>${CHF(parMois)} à mettre de côté chaque mois</b>${on?`, le ${jourEp(I.jour)} du mois. Cette mise de côté est comptée dans votre budget et dans le calendrier.`:'. Activez le calculateur pour l\'ajouter à votre budget.'}</p></div>`;
+  h+=`<div class="tbl-wrap"><table><tbody>
+    <tr><td>Revenu imposable</td><td class="num">${CHF(R.revenu)}</td></tr>
+    <tr><td>− Déductions</td><td class="num">${CHF(R.deductions)}</td></tr>
+    <tr class="sub"><td>Revenu soumis à l'impôt</td><td class="num">${CHF(R.taxable)}</td></tr>
+    ${R.dernier>0?`<tr><td>Montant de votre dernière facture (utilisé)</td><td class="num">${CHF(R.dernier)}</td></tr>`:
+    `<tr><td>Impôts cantonaux et communaux (≈ ${R.taux.toLocaleString('fr-CH',{maximumFractionDigits:1})} %)</td><td class="num">${CHF(R.cc)}</td></tr>
+    <tr><td>Impôt fédéral direct</td><td class="num">${CHF(R.fed)}</td></tr>`}
+    <tr class="total"><td>Total par an</td><td class="num">${CHF(R.total)}</td></tr></tbody></table></div>
+    <p class="small muted">Estimation grossière, volontairement prudente : barème fédéral ${LEGAL.annee} approximatif et taux cantonal moyen. Votre bordereau d'impôts fait foi. Les impôts sur la fortune et l'impôt d'église ne sont pas comptés.</p>`;
+  if(on && state.charges.some(c=>IMPOTS_REMPLACES.includes(c.cat))) h+=`<div class="info">Vos lignes d'impôts cantonaux, communaux et fédéraux sont remplacées par cette mise de côté dans le budget (la taxe véhicule reste comptée).</div>`;
+  h+=`<div class="edu"><b>Astuces :</b> beaucoup de cantons permettent de payer par <b>acomptes mensuels</b> (parfois avec un petit bonus d'intérêt) : demandez les bulletins à l'administration fiscale. Si vous ne pouvez pas payer, demandez <b>un plan de paiement ou une remise</b> avant l'échéance. Remplissez toujours votre déclaration : sans elle, vous serez taxé·e d'office, souvent trop haut.</div>`;
+  setHTML('imp_res',h);
+}
+
+function renderGrosses(C){
+  const G=state.charges.filter(c=>!estMensuel(c)&&num(c.amount)>0&&compteDansBudget(c));
+  const lignes=G.map(c=>`<tr><td>${esc(c.label||(CAT[c.cat]||CAT.autre).l)}${c.mois?` <span class="small muted">· en ${MOIS[c.mois-1]}</span>`:''}</td><td>${FREQ_LABEL[c.freq]}</td><td class="num">${CHF(num(c.amount))}</td><td>le ${jourEp(c.jour)}</td><td class="num">${CHF(monthlyOf(c))}</td></tr>`);
+  if(C.impProv>0) lignes.push(`<tr><td>Impôts (calculateur)</td><td>Une fois par an</td><td class="num">${CHF(C.impots.total)}</td><td>le ${jourEp(state.impots.jour)}</td><td class="num">${CHF(C.impProv)}</td></tr>`);
+  setHTML('gf_rows',lignes.join('')+(lignes.length?`<tr class="total"><td colspan="4">Total à mettre de côté chaque mois</td><td class="num">${CHF(C.provisions+C.impProv)}</td></tr>`:`<tr><td colspan="5" class="muted">Aucune facture trimestrielle ou annuelle. Pensez à : électricité, assurance ménage, Serafe, franchise de la caisse maladie, impôts, taxe véhicule…</td></tr>`));
+}
 
 function renderBilan(C){
-  setText('b_rev',CHF(C.revSur)); setText('b_chg',CHF(C.chg)); setText('b_det',CHF(C.dettesMois+C.reserveMois));
+  setText('b_rev',CHF(C.revSur)); setText('b_chg',CHF(C.chg)); setText('b_det',CHF(C.dettesMois+C.misDeCote));
   setText('b_reste',CHF(C.reste));
   const sem=C.reste*12/52, jour=C.reste*12/365;
   let h='';
   if(!state.revenus.length){
     h=`<div class="hero"><p>Commencez par noter <button class="linkbtn" onclick="goTab('revenus')">vos revenus</button> puis <button class="linkbtn" onclick="goTab('charges')">vos factures</button>. Votre budget s'affichera ici.</p></div>`;
   } else if(C.reste<0){
+    const sansEp=C.reste+C.misDeCote;
     h=`<div class="hero ko"><div class="big">Il manque ${CHF(-C.reste)} par mois</div>
-      <p>Vos factures et charges dépassent ce qui rentre, avant même les courses. Ce n'est pas un échec personnel : c'est un signal pour demander de l'aide, et il existe des solutions.</p>
+      <p>${sansEp>=0&&C.misDeCote>0?`Vos factures passent, mais pas toutes vos mises de côté (épargne, projets, réserve : ${CHF(C.misDeCote)}). Réduisez-les d'abord : <button class="linkbtn" onclick="goTab('projets')">projets</button>, <button class="linkbtn" onclick="goTab('epargne')">épargne</button>.`:`Vos factures et charges dépassent ce qui rentre, avant même les courses. Ce n'est pas un échec personnel : c'est un signal pour demander de l'aide, et il existe des solutions.`}</p>
       <ol><li><b>Vérifiez vos droits</b> : <button class="linkbtn" onclick="goTab('aides')">aides à vérifier</button> (PC, subside de caisse maladie, aide au logement…).</li>
       <li><b>Prenez rendez-vous</b> avec un service gratuit (service social, Caritas, Pro Infirmis, CSP) : <button class="linkbtn" onclick="goTab('contacts')">adresses</button>. Imprimez cette page pour l'apporter.</li>
       <li><b>Dettes</b> : demandez par écrit à réduire les remboursements à un montant possible.</li></ol></div>`;
   } else {
     const cls=C.solde<0?'tight':(C.solde<C.reste*0.05?'tight':'ok');
     h=`<div class="hero ${cls}"><div class="big">${CHF(sem)} par semaine</div>
-      <p>Après les factures, il vous reste <b>${CHF(C.reste)}</b> par mois pour vivre, soit environ <b>${CHF(jour)} par jour</b>.</p>`;
+      <p>Après les factures${C.misDeCote>0?', l\'épargne et les projets':''}, il vous reste <b>${CHF(C.reste)}</b> par mois pour vivre, soit environ <b>${CHF(jour)} par jour</b>.</p>`;
     if(!state.quotidien.length) h+=`<p>Indiquez vos dépenses de la <button class="linkbtn" onclick="goTab('quotidien')">vie quotidienne</button> pour savoir si cela suffit.</p>`;
-    else if(C.solde<0) h+=`<p>Vos dépenses du quotidien prévues (${CHF(C.quoti)}) dépassent ce montant de <b>${CHF(-C.solde)}</b>. Regardez les charges « À revoir » et les <button class="linkbtn" onclick="goTab('aides')">aides à vérifier</button>.</p>`;
-    else h+=`<p>Vos dépenses du quotidien prévues (${CHF(C.quoti)}) passent. Il reste <b>${CHF(C.solde)}</b> non attribués${C.reserveMois>0?'':' : une partie pourrait aller dans une petite réserve'}.</p>`;
+    else if(C.solde<0) h+=`<p>Vos dépenses du quotidien prévues (${CHF(C.quoti)}) dépassent ce montant de <b>${CHF(-C.solde)}</b>. Regardez les charges « À revoir », vos projets, et les <button class="linkbtn" onclick="goTab('aides')">aides à vérifier</button>.</p>`;
+    else h+=`<p>Vos dépenses du quotidien prévues (${CHF(C.quoti)}) passent. Il reste <b>${CHF(C.solde)}</b> non attribués : une partie pourrait aller dans votre <button class="linkbtn" onclick="goTab('epargne')">réserve ou votre épargne</button>.</p>`;
     h+=`</div>`;
   }
   setHTML('b_hero',h);
-  // Barre de répartition
-  const tot=Math.max(C.revSur,C.chg+C.dettesMois+C.reserveMois+C.quoti,1);
+  const tot=Math.max(C.revSur,C.chg+C.dettesMois+C.misDeCote+C.quoti,1);
   const segs=[[C.prio[1],'#2E7D5B','Indispensable'],[C.prio[2],'#3D4A57','Important'],[C.prio[3],'#C2873A','À revoir'],
-    [C.dettesMois,'#8F6339','Dettes'],[C.reserveMois,'#6BA888','Réserve'],[C.quoti,'#7C8E9C','Quotidien'],[Math.max(0,C.solde),'#D9D9D6','Libre']].filter(s=>s[0]>0.5);
+    [C.dettesMois,'#8F6339','Dettes'],[C.reserveMois+C.epargneMois,'#6BA888','Épargne & réserve'],[C.projetsMois,'#A88B5E','Projets'],[C.quoti,'#7C8E9C','Quotidien'],[Math.max(0,C.solde),'#D9D9D6','Libre']].filter(s=>s[0]>0.5);
   setHTML('b_bar', state.revenus.length? `<div class="bar-wrap"><div class="bar-track gap">${segs.map(s=>`<div class="bar-seg" style="width:${s[0]/tot*100}%;background:${s[1]}" title="${s[2]} : ${CHF(s[0])}"></div>`).join('')}</div>
     <div class="small" style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px">${segs.map(s=>`<span><span class="swatch" style="background:${s[1]}"></span>${s[2]} ${CHF(s[0])}</span>`).join('')}</div></div>`:'');
   // Points d'attention
   const P=[]; const pt=(type,txt)=>P.push(`<div class="prio"><div class="ico ${type}"></div><div><p style="color:var(--txt)">${txt}</p></div></div>`);
-  const sv=state.revenus.filter(r=>r.variable&&(r.min===''||r.min==null));
-  if(sv.length) pt('todo',`Un revenu variable n'a pas de « mois le plus bas » : <button class="linkbtn" onclick="goTab('revenus')">le compléter</button>.`);
+  const m=new Date().getMonth()+1;
+  if(m>=9&&m<=11 && state.charges.some(c=>c.cat==='lamal')) pt('todo',`Changer de caisse maladie : lettre avant le <b>30 novembre</b> pour le 1er janvier. <button class="linkbtn" onclick="goTab('assurances')">Voir mes assurances</button>.`);
+  if(state.revenus.some(r=>r.variable&&(r.min===''||r.min==null))) pt('todo',`Un revenu variable n'a pas de « mois le plus bas » : <button class="linkbtn" onclick="goTab('revenus')">le compléter</button>.`);
   if(C.hasAI&&!C.hasPC) pt('todo',`Rente AI sans PC : <button class="linkbtn" onclick="goTab('pc')">estimez votre droit aux PC</button>.`);
-  if(C.provisions>0) pt('info',`Factures non mensuelles : mettez <b>${CHF(C.provisions)}</b> de côté chaque mois. <button class="linkbtn" onclick="goTab('reserve')">Voir la liste</button>.`);
+  if(C.provisions+C.impProv>0) pt('info',`Grosses factures : mettez <b>${CHF(C.provisions+C.impProv)}</b> de côté chaque mois. <button class="linkbtn" onclick="goTab('grosses')">Voir la liste</button>.`);
+  if(!state.impots.actif && !state.charges.some(c=>(CAT[c.cat]||{}).g==='impots'&&c.cat!=='impot_vehicule') && C.impots.taxable>15000) pt('todo',`Aucun impôt noté alors qu'une partie de vos revenus est imposable : <button class="linkbtn" onclick="goTab('impots')">activez le calculateur d'impôts</button> pour éviter une mauvaise surprise.`);
   if(C.cal.besoin>0) pt('todo',`Des factures partent avant l'arrivée de l'argent : il faut <b>${CHF(C.cal.besoin)}</b> d'avance sur le compte le 1er du mois. <button class="linkbtn" onclick="goTab('calendrier')">Voir le mois jour par jour</button>.`);
-  if(!C.reserveMois && num(state.reserve.actuel)<200) pt('info',`Pas encore de réserve : même CHF 10 par mois aide en cas d'imprévu. <button class="linkbtn" onclick="goTab('reserve')">Fixer un montant</button>.`);
+  if(!C.reserveMois && num(state.reserve.actuel)<200) pt('info',`Pas encore de réserve : même CHF 10 par mois aide en cas d'imprévu. <button class="linkbtn" onclick="goTab('epargne')">Fixer un montant</button>.`);
+  if(C.projetsHors>0) pt('info',`Des projets ne sont pas comptés dans le budget (${CHF(C.projetsHors)}/mois). <button class="linkbtn" onclick="goTab('projets')">Voir mes projets</button>.`);
   const pours=state.dettes.filter(d=>d.poursuite).length;
   if(pours) pt('ko',`${pours} dette${pours>1?'s':''} en poursuite : un conseil en dettes est gratuit et peut négocier pour vous. <button class="linkbtn" onclick="goTab('contacts')">Adresses</button>.`);
   const nTodo=CTX_AIDES().filter(a=>a.pertinente && !['ok','no'].includes(state.aides[a.k])).length;
   if(nTodo) pt('todo',`${nTodo} aide${nTodo>1?'s':''} à vérifier pour votre situation. <button class="linkbtn" onclick="goTab('aides')">Voir mes droits</button>.`);
   if(C.hasPC && C.lamalMois>50) pt('info',`Avec des PC, la prime de caisse maladie est en principe payée directement par l'office des PC. Vérifiez si vous payez encore vous-même ${CHF(C.lamalMois)} par mois.`);
+  if(C.hasPC && C.fortunePC>LEGAL.pc.franchiseFortune.seul*0.8) pt('info',`Vos économies approchent de la franchise des PC (${CHF(LEGAL.pc.franchiseFortune[state.profil.menage==='couple'?'couple':'seul'])}). Au-delà, une partie est comptée comme revenu. <button class="linkbtn" onclick="goTab('patrimoine')">Voir ma fortune</button>.`);
+  const dernier=state.historique[state.historique.length-1];
+  if(state.comptes.length && (!dernier || dernier.mois!==moisCle(new Date()))) pt('info',`Pensez à mettre à jour vos comptes et à <button class="linkbtn" onclick="goTab('patrimoine')">enregistrer ce mois</button> pour suivre votre progression.`);
   if(!P.length) pt('ok','Rien de particulier à signaler. Bravo pour ce suivi !');
   setHTML('b_points',P.join(''));
-  // Ordre de paiement
   const ordre=[
-    ['Le logement','Loyer et charges : un retard peut mener à la résiliation du bail.','logement'],
-    ['La santé','Caisse maladie, médicaments : les primes impayées mènent à des poursuites.','lamal'],
-    ['L\'énergie','Électricité et chauffage : risque de coupure.','energie'],
+    ['Le logement','Loyer et charges : un retard peut mener à la résiliation du bail.',['logement']],
+    ['La santé','Caisse maladie, médicaments : les primes impayées mènent à des poursuites.',['lamal','sante']],
+    ['L\'énergie','Électricité et chauffage : risque de coupure.',['energie']],
     ['Manger','Les courses de base, pour vous et vos enfants.',null],
     ['Les amendes','Une amende impayée peut être convertie en jours de prison.',null],
     ['Impôts, transports, téléphone, assurances','Si c\'est impossible, demandez un plan de paiement par écrit avant l\'échéance.',null],
-    ['Crédits, leasings, achats par acomptes','À renégocier avec l\'aide d\'un service de conseil en dettes.',null]
+    ['Crédits, leasings, achats par acomptes','À renégocier avec l\'aide d\'un service de conseil en dettes.',null],
+    ['Épargne et projets','Utiles, mais à mettre en pause sans hésiter si les factures ne passent plus.',null]
   ];
-  setHTML('b_ordre',ordre.map((o,i)=>{ const m=o[2]?state.charges.filter(c=>c.cat===o[2]).reduce((s,c)=>s+monthlyOf(c),0):0;
-    return `<div class="prio"><div class="q-num" style="width:32px;height:32px">${i+1}</div><div><h3>${o[0]}${m?` <span class="small muted">· ${CHF(m)}/mois</span>`:''}</h3><p>${o[1]}</p></div></div>`; }).join(''));
+  setHTML('b_ordre',ordre.map((o,i)=>{ const mm=o[2]?state.charges.filter(c=>o[2].includes(c.cat)).reduce((s,c)=>s+monthlyOf(c),0):0;
+    return `<div class="prio"><div class="q-num" style="width:32px;height:32px">${i+1}</div><div><h3>${o[0]}${mm?` <span class="small muted">· ${CHF(mm)}/mois</span>`:''}</h3><p>${o[1]}</p></div></div>`; }).join(''));
 }
 
 function renderCalendrier(C){
   const K=C.cal;
   let h='';
-  if(!state.revenus.length){ setHTML('cal_hero',`<div class="info">Ajoutez vos revenus et vos factures pour voir votre mois jour par jour.</div>`); setHTML('cal_chart',''); setHTML('cal_rows',''); return; }
+  if(!state.revenus.length){ setHTML('cal_hero',`<div class="info">Ajoutez vos revenus et vos factures pour voir votre mois jour par jour.</div>`); setHTML('cal_chart',''); setHTML('cal_rows',''); setHTML('op_rows',''); return; }
   if(K.besoin>0){
     const solde=state.profil.soldeCompte;
     h=`<div class="hero tight"><div class="big">Il faut ${CHF(K.besoin)} d'avance</div><p>Le moment le plus serré est le <b>${K.jMin}</b> du mois. Pour payer toutes les factures à temps, gardez au moins <b>${CHF(K.besoin)}</b> sur votre compte au début du mois (l'argent reçu le mois précédent).</p>
-      <p class="small">Astuce : demandez à la gérance ou à vos fournisseurs si la date de paiement peut être placée <b>après le ${K.jourPrincipal}</b>, jour où arrive votre principal revenu. Beaucoup acceptent.</p>`;
+      <p class="small">Astuce : demandez à la gérance ou à vos fournisseurs si la date de paiement peut être placée <b>après le ${K.jourPrincipal}</b>, jour où arrive votre principal revenu. Et placez vos mises de côté juste après ce jour (réglage dans « Ma situation »).</p>`;
     if(solde!=='' && solde!=null) h+= num(solde)>=K.besoin ? `<p>Avec ${CHF(num(solde))} sur votre compte, ça passe.</p>` : `<p><b>Avec ${CHF(num(solde))} sur votre compte, il manquerait ${CHF(K.besoin-num(solde))}.</b></p>`;
     h+=`</div>`;
   } else h=`<div class="hero ok"><div class="big">Votre compte reste positif</div><p>L'argent arrive avant les factures : pas de risque de découvert ce mois-ci, si tout se passe comme prévu.</p></div>`;
   setHTML('cal_hero',h);
-  // Graphique
   const W=760,H=240,ml=64,mr=14,mt=14,mb=30, vals=K.pts.map(p=>p.v).concat([0]);
   let y0=Math.min(...vals), y1=Math.max(...vals); if(y1-y0<1){y1+=1;}
   const pad=(y1-y0)*0.08; y0-=pad; y1+=pad;
   const X=j=>ml+(W-ml-mr)*(j-0.5)/K.nb, Y=v=>mt+(H-mt-mb)*(1-(v-y0)/(y1-y0));
   const ticks=[y0+pad,0,y1-pad].filter((v,i,a)=>a.findIndex(x=>Math.abs(x-v)<(y1-y0)*0.1)===i);
-  let g=ticks.map(t=>`<line class="grid-l" x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" ${Math.abs(t)<1e-6?'style="stroke:var(--txt-2);stroke-dasharray:4 3"':''}/><text class="ax" x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${Math.round(t).toLocaleString('fr-CH').replace(/[\s  ]/g,"'")}</text>`).join('');
+  let g=ticks.map(t=>`<line class="grid-l" x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" ${Math.abs(t)<1e-6?'style="stroke:var(--txt-2);stroke-dasharray:4 3"':''}/><text class="ax" x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${fmt(t)}</text>`).join('');
   g+=K.pts.map(p=>`<rect x="${X(p.j)-((W-ml-mr)/K.nb)*0.38}" width="${((W-ml-mr)/K.nb)*0.76}" y="${Math.min(Y(p.v),Y(0))}" height="${Math.max(1,Math.abs(Y(p.v)-Y(0)))}" fill="${p.v<0?'var(--rouge)':'var(--vert)'}" opacity=".85"><title>Le ${p.j} : ${CHF(p.v)}</title></rect>`).join('');
   g+=[1,5,10,15,20,25,K.nb].map(j=>`<text class="ax" x="${X(j)}" y="${H-8}" text-anchor="middle">${j}</text>`).join('');
   setHTML('cal_chart',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Solde du compte jour par jour, le point le plus bas est le ${K.jMin} avec ${CHF(K.min)}">${g}</svg><p class="small muted" style="margin:6px 0 0">Solde du compte chaque jour du mois, en partant de 0 le 1er. En vert : positif. En rouge : il faut de l'argent d'avance.</p>`);
   setHTML('cal_rows',K.rows.map(r=>`<tr><td>${r.j}</td><td>${esc(r.nom)}</td><td class="num ${r.m<0?'neg':'pos'}">${r.m<0?'− ':'+ '}${CHF(Math.abs(r.m))}</td><td class="num ${r.solde<0?'neg':''}">${CHF(r.solde)}</td></tr>`).join('')+
     (K.parJour>0?`<tr><td>1–${K.nb}</td><td>Vie quotidienne (chaque jour)</td><td class="num neg">− ${CHF(K.parJour)}/jour</td><td></td></tr>`:'')+
     `<tr class="total ${K.fin<0?'neg':'pos'}"><td></td><td>Fin du mois</td><td></td><td class="num">${CHF(K.fin)}</td></tr>`);
+  setHTML('op_rows',K.ops.map(o=>`<tr><td>le ${o.j}</td><td>${esc(o.quoi.join(', '))}</td><td>${esc(o.vers)}</td><td class="num">${CHF(o.m)}</td></tr>`).join('')
+    +(K.ops.length?`<tr class="total"><td colspan="3">Total des virements automatiques</td><td class="num">${CHF(K.ops.reduce((s,o)=>s+o.m,0))}</td></tr>`:`<tr><td colspan="4" class="muted">Aucun virement à programmer pour l'instant.</td></tr>`));
 }
 
 /* ----- Carnet du mois ----- */
@@ -1489,7 +1939,7 @@ function rec(){ if(!state.suivi[suiviMois]) state.suivi[suiviMois]={dep:[],recu:
 function ajouterDepense(){
   const m=num(document.getElementById('s_montant').value); if(m<=0){ document.getElementById('s_montant').focus(); return; }
   const date=document.getElementById('s_date').value||new Date().toISOString().slice(0,10);
-  rec().dep.push({id:uid(),date,montant:m,note:document.getElementById('s_note').value.trim()});
+  rec().dep.push({id:uid(),date,montant:m,cat:document.getElementById('s_cat').value,note:document.getElementById('s_note').value.trim()});
   document.getElementById('s_montant').value=''; document.getElementById('s_note').value='';
   calc(); document.getElementById('s_montant').focus();
 }
@@ -1512,12 +1962,19 @@ function renderSuivi(C){
   if(budget<=0) msg=`<div class="info">Indiquez vos dépenses de la <button class="linkbtn" onclick="goTab('quotidien')">vie quotidienne</button> pour avoir un budget à suivre.</div>`;
   else if(joursRest>0 && reste>0) msg=`<div class="info">Il vous reste <b>${CHF(reste/joursRest)} par jour</b> pendant ${joursRest} jour${joursRest>1?'s':''}.</div>`;
   else if(reste<0) msg=`<div class="warn">Le budget du quotidien est dépassé de ${CHF(-reste)}. Ce n'est pas grave : regardez ce qui a coûté plus que prévu et adaptez le budget du mois prochain si besoin.</div>`;
-  if(plafonne) msg+=`<div class="warn">Vous aviez prévu ${CHF(C.quoti)} pour le quotidien, mais après les factures il ne reste que ${CHF(dispo)}. Le carnet utilise ce montant réel.</div>`;
+  if(plafonne) msg+=`<div class="warn">Vous aviez prévu ${CHF(C.quoti)} pour le quotidien, mais après les factures et mises de côté il ne reste que ${CHF(dispo)}. Le carnet utilise ce montant réel.</div>`;
   setHTML('s_msg',msg);
+  const catSel=document.getElementById('s_cat'), cv=catSel.value;
+  catSel.innerHTML=state.quotidien.map(q=>`<option value="${q.id}">${esc(q.label||'Dépense')}</option>`).join('')+`<option value="autre">Autre</option>`;
+  if(cv && [...catSel.options].some(o=>o.value===cv)) catSel.value=cv;
   const dateEl=document.getElementById('s_date');
   if(!dateEl.value || dateEl.value.slice(0,7)!==suiviMois) dateEl.value = suiviMois===cleNow ? now.toISOString().slice(0,10) : suiviMois+'-01';
-  setHTML('s_depenses',R.dep.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(d=>`<tr><td>${new Date(d.date+'T12:00').toLocaleDateString('fr-CH',{day:'numeric',month:'short'})}</td><td>${esc(d.note)||'<span class="muted">—</span>'}</td><td class="num">${CHF(d.montant)}</td><td style="width:44px"><button class="del" onclick="delDepense('${d.id}')" aria-label="Supprimer cette dépense">✕</button></td></tr>`).join('')||`<tr><td class="muted">Aucune dépense notée ce mois-ci.</td></tr>`);
-  // Argent reçu
+  const catNom=id=>{ const q=state.quotidien.find(x=>x.id===id); return q?(q.label||'Dépense'):'Autre'; };
+  setHTML('s_depenses',R.dep.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(d=>`<tr><td>${new Date(d.date+'T12:00').toLocaleDateString('fr-CH',{day:'numeric',month:'short'})}</td><td>${esc(catNom(d.cat))}${d.note?` <span class="muted">· ${esc(d.note)}</span>`:''}</td><td class="num">${CHF(d.montant)}</td><td style="width:44px"><button class="del" onclick="delDepense('${d.id}')" aria-label="Supprimer cette dépense">✕</button></td></tr>`).join('')||`<tr><td class="muted">Aucune dépense notée ce mois-ci.</td></tr>`);
+  const parCat=state.quotidien.map(q=>({nom:q.label||'Dépense',prevu:monthlyOf(q),dep:R.dep.filter(d=>d.cat===q.id).reduce((s,d)=>s+num(d.montant),0)}));
+  const autre=R.dep.filter(d=>!state.quotidien.some(q=>q.id===d.cat)).reduce((s,d)=>s+num(d.montant),0);
+  if(autre>0) parCat.push({nom:'Autre',prevu:0,dep:autre});
+  setHTML('s_cats',parCat.map(c=>`<tr><td>${esc(c.nom)}</td><td class="num">${CHF(c.prevu)}</td><td class="num">${CHF(c.dep)}</td><td class="num ${c.prevu-c.dep<0?'neg':''}">${CHF(c.prevu-c.dep)}</td></tr>`).join('')||`<tr><td class="muted" colspan="4">Ajoutez vos dépenses de la vie quotidienne pour voir le détail.</td></tr>`);
   const revs=state.revenus.filter(r=>num(r.amount)>0);
   let totR=0;
   setHTML('s_recus',revs.map(r=>{ const d=REV[r.type]||REV.autre, v=R.recu[r.id], ok=v!=null;
@@ -1526,11 +1983,13 @@ function renderSuivi(C){
       <label class="t" for="rc_${r.id}" style="margin:0;font-weight:500;font-size:15px">${esc(d.l)}${r.label?` <span class="muted">(${esc(r.label)})</span>`:''} <span class="small muted">· vers le ${jourRev(r)}</span></label>
       ${r.variable?`<input type="number" id="rv_${r.id}" placeholder="${Math.round(prevu)}" value="${typeof v==='string'||typeof v==='number'?esc(v):''}" onchange="if(this.value){setRecu('${r.id}',this.value)}" aria-label="Montant reçu">`:`<span class="m">${CHF(prevu)}</span>`}</div>`; }).join('')
     +(revs.length?`<div class="check"><span class="t"><b>Reçu jusqu'ici</b></span><span class="m">${CHF(totR)}</span></div>`:`<p class="muted">Ajoutez d'abord vos revenus.</p>`));
-  // Factures payées
-  const items=state.charges.filter(c=>num(c.amount)>0).map(c=>{ const d=CAT[c.cat]||CAT.autre, mens=(c.freq||'mensuel')==='mensuel';
-    return {id:c.id,nom:(mens?'':'Mettre de côté : ')+(c.label||d.l),m:mens?num(c.amount):monthlyOf(c),jour:num(c.jour)||d.jour}; })
-    .concat(state.dettes.filter(d=>num(d.mensualite)>0).map(d=>({id:d.id,nom:'Remboursement : '+(d.nom||(DETTE_TYPES[d.type]||DETTE_TYPES.autre).l),m:num(d.mensualite),jour:null})))
-    .concat(C.reserveMois>0?[{id:'reserve',nom:'Réserve pour imprévus',m:C.reserveMois,jour:null}]:[]);
+  const items=state.charges.filter(c=>num(c.amount)>0&&compteDansBudget(c)).map(c=>{ const d=CAT[c.cat]||CAT.autre, mens=estMensuel(c);
+    return {id:c.id,nom:(mens?'':'Mettre de côté : ')+(c.label||d.l),m:monthlyOf(c),jour:mens?(num(c.jour)||d.jour||null):jourEp(c.jour)}; })
+    .concat(C.impProv>0?[{id:'impots',nom:'Mettre de côté : impôts',m:C.impProv,jour:jourEp(state.impots.jour)}]:[])
+    .concat(state.dettes.filter(d=>num(d.mensualite)>0).map(d=>({id:d.id,nom:'Remboursement : '+(d.nom||(DETTE_TYPES[d.type]||DETTE_TYPES.autre).l),m:num(d.mensualite),jour:jourEp(d.jour)})))
+    .concat(C.reserveMois>0?[{id:'reserve',nom:'Réserve pour imprévus',m:C.reserveMois,jour:jourEp(state.reserve.jour)}]:[])
+    .concat(state.epargne.filter(e=>num(e.montant)>0).map(e=>({id:e.id,nom:'Épargne : '+(e.label||'épargne'),m:num(e.montant),jour:jourEp(e.jour)})))
+    .concat(state.projets.map((p,i)=>({p,a:C.projetsA[i]})).filter(x=>x.p.inclus&&x.a.mensuel>0).map(x=>({id:x.p.id,nom:'Projet : '+(x.p.nom||'projet'),m:x.a.mensuel,jour:jourEp(x.p.jour)})));
   items.sort((a,b)=>(a.jour||99)-(b.jour||99));
   const resteP=items.filter(i=>!R.paye[i.id]).reduce((s,i)=>s+i.m,0);
   setHTML('s_payes',items.map(i=>`<div class="check ${R.paye[i.id]?'done':''}"><input type="checkbox" id="pp_${i.id}" ${R.paye[i.id]?'checked':''} onchange="setPaye('${i.id}',this.checked)">
@@ -1570,8 +2029,11 @@ function CTX_AIDES(){
     {k:'carte_acc', t:"Carte d'accompagnement pour les transports publics", p:ai,
      d:"Si vous ne pouvez pas voyager seul·e en raison d'un handicap, la personne qui vous accompagne voyage gratuitement en train, bus et tram.",
      ou:"Renseignements auprès de Pro Infirmis ou de votre commune."},
+    {k:'taxe_vehicule', t:"Réduction de la taxe véhicule", p:ai&&state.charges.some(c=>['impot_vehicule','voiture_ass','vehicule'].includes(c.cat)),
+     d:"Plusieurs cantons réduisent ou suppriment l'impôt sur les véhicules pour les personnes en situation de handicap qui dépendent de leur voiture.",
+     ou:"Service des automobiles de votre canton."},
     {k:'impots', t:"Plan de paiement ou remise d'impôts", p:true,
-     d:"Si vous ne pouvez pas payer vos impôts, demandez par écrit un plan de paiement ou une remise (annulation partielle) à l'administration fiscale. Bon à savoir : les PC et l'allocation pour impotent ne sont pas imposables.",
+     d:"Si vous ne pouvez pas payer vos impôts, demandez par écrit un plan de paiement ou une remise (annulation partielle) à l'administration fiscale. Bon à savoir : les PC et l'allocation pour impotent ne sont pas imposables, et les frais liés au handicap sont déductibles.",
      ou:"Administration fiscale de votre canton ou de votre commune."},
     {k:'carteculture', t:"CarteCulture (Caritas)", p:true,
      d:"Réductions sur la culture, le sport, les cours et les loisirs, et accès aux épiceries Caritas. Pour les personnes avec PC, aide sociale, subside de caisse maladie ou petit revenu.",
@@ -1668,6 +2130,7 @@ function renderDettesOut(C){
   if(prio.length) n+=`<div class="warn"><b>À régler en premier :</b> ${prio.map(d=>esc(d.nom||(DETTE_TYPES[d.type]).l)).join(', ')}. Ce sont les dettes dont les conséquences sont les plus lourdes (logement, santé, énergie, amendes).</div>`;
   if(sansMens.length) n+=`<div class="info">${sansMens.length} dette${sansMens.length>1?'s':''} sans remboursement prévu. Écrivez au créancier pour proposer un petit montant réaliste chaque mois : la plupart acceptent, et cela évite souvent une poursuite.</div>`;
   if(C.revSur>0 && C.dettesMois>C.revSur*0.15) n+=`<div class="warn">Les remboursements prennent ${Math.round(C.dettesMois/C.revSur*100)} % de votre revenu. C'est beaucoup : un service de conseil en dettes peut négocier un plan plus supportable, gratuitement.</div>`;
+  if(D.length && C.epargneMois+C.projetsMois>0 && D.some(d=>['credit','acompte'].includes(d.type))) n+=`<div class="info">Vous épargnez tout en remboursant un crédit : un crédit coûte souvent 8 à 12 % d'intérêt par an, bien plus que ce que rapporte un compte épargne. Gardez une petite réserve, puis remboursez plus vite le crédit le plus cher.</div>`;
   if(D.some(d=>d.poursuite)) n+=`<div class="info"><b>En cas de poursuite :</b> vous avez 10 jours après la réception du commandement de payer pour faire opposition si vous contestez la dette. Ne laissez jamais un courrier de l'office des poursuites sans réponse : demandez conseil.</div>`;
   setHTML('d_notes',n);
   const M=C.minVital, ML=LEGAL.minVital;
@@ -1685,21 +2148,72 @@ function renderDettesOut(C){
   setHTML('d_minvital',h);
 }
 
-/* ----- Réserve ----- */
+/* ----- Réserve, épargne, projets, patrimoine ----- */
 function renderReserve(C){
   const R=state.reserve, conseil=Math.max(500,Math.round(C.chg/100)*100);
   document.getElementById('reserve_objectif').placeholder=conseil;
   setText('reserve_objHelp',`Un premier objectif raisonnable : environ un mois de factures (${CHF(conseil)}).`);
+  majJourSelect('reserve_jour',R.jour,`Auto (${jourEp('')})`);
   const obj=R.objectif!==''?num(R.objectif):conseil, act=num(R.actuel), m=num(R.mensuel);
   let h=`<div class="prog" style="height:10px;margin-top:18px"><div style="width:${obj>0?Math.min(100,act/obj*100):0}%"></div></div><p>${CHF(act)} sur ${CHF(obj)}`;
-  if(act>=obj&&obj>0) h+=` : <b>objectif atteint, bravo !</b></p>`;
+  if(act>=obj&&obj>0) h+=` : <b>objectif atteint, bravo !</b> Ce que vous mettez de côté en plus peut aller dans l'épargne ou un projet.</p>`;
   else if(m>0) h+=` : objectif atteint dans environ <b>${Math.ceil((obj-act)/m)} mois</b>.</p>`;
   else h+=`.</p><p class="small muted">Indiquez un petit montant mensuel, même CHF 10.</p>`;
-  h+=`<p class="small muted">Gardez la réserve sur un compte séparé, sans carte, pour ne pas y toucher par erreur. Une réserve raisonnable est en principe compatible avec les PC (franchise de ${CHF(LEGAL.pc.franchiseFortune.seul)} pour une personne seule).</p>`;
+  h+=`<p class="small muted">Gardez la réserve sur un compte séparé, sans carte, pour ne pas y toucher par erreur. Elle sert aux vrais imprévus, pas aux factures prévues (pour celles-ci, voir « Grosses factures »).</p>`;
   setHTML('reserve_out',h);
-  const G=state.charges.filter(c=>FREQ[c.freq||'mensuel']<12&&num(c.amount)>0);
-  setHTML('gf_rows',G.map(c=>`<tr><td>${esc(c.label||(CAT[c.cat]||CAT.autre).l)}</td><td>${FREQ_LABEL[c.freq]}</td><td class="num">${CHF(num(c.amount))}</td><td class="num">${CHF(monthlyOf(c))}</td></tr>`).join('')
-    +(G.length?`<tr class="total"><td colspan="3">Total à mettre de côté chaque mois</td><td class="num">${CHF(C.provisions)}</td></tr>`:`<tr><td colspan="4" class="muted">Aucune facture trimestrielle ou annuelle. Pensez à : électricité, assurance ménage, Serafe, franchise de la caisse maladie, impôts, abonnement annuel…</td></tr>`));
+}
+function renderEpargneOut(C){
+  const bloque=state.comptes.filter(c=>c.type==='bloque').reduce((s,c)=>s+num(c.solde),0);
+  const taux=C.revSur>0?(C.epargneMois+C.reserveMois)/C.revSur*100:0;
+  setHTML('ep_stats',`<div class="stat green"><div class="lbl">Épargne + réserve / mois</div><div class="val">${CHF(C.epargneMois+C.reserveMois)}</div></div>
+    <div class="stat"><div class="lbl">Par an</div><div class="val">${CHF((C.epargneMois+C.reserveMois)*12)}</div></div>
+    <div class="stat blue"><div class="lbl">Sur l'épargne bloquée</div><div class="val">${CHF(bloque)}</div><div class="small muted">${state.comptes.some(c=>c.type==='bloque')?'Onglet « Comptes & fortune »':'Ajoutez ce compte dans « Comptes & fortune »'}</div></div>`);
+  let n='';
+  if(C.epargneMois+C.reserveMois>0) n+=`<p class="small muted">Cela représente ${taux.toLocaleString('fr-CH',{maximumFractionDigits:1})} % de votre revenu sûr. Chaque franc compte : il n'y a pas de « bon » pourcentage quand le revenu est petit.</p>`;
+  if(C.reste<0 && C.epargneMois>0) n+=`<div class="warn">Votre budget est dans le rouge : mettez l'épargne en pause le temps de retrouver l'équilibre. Ce n'est pas un échec.</div>`;
+  if(C.hasPC) n+=`<div class="info">Avec des PC, vos économies sont prises en compte au-delà de ${CHF(LEGAL.pc.franchiseFortune[state.profil.menage==='couple'?'couple':'seul'])} (1/15 du surplus compté comme revenu). Une petite épargne ne pose donc pas de problème.</div>`;
+  setHTML('ep_notes',n);
+}
+function renderProjetsOut(C){
+  state.projets.forEach((p,i)=>setHTML('pjo_'+i,projetOut(p)));
+  const total=state.projets.reduce((s,p,i)=>s+C.projetsA[i].mensuel,0);
+  const libre=C.solde+C.projetsMois; // ce qui resterait sans les projets inclus
+  setHTML('pj_stats',`<div class="stat"><div class="lbl">Tous les projets / mois</div><div class="val">${CHF(total)}</div></div>
+    <div class="stat blue"><div class="lbl">Comptés dans le budget</div><div class="val">${CHF(C.projetsMois)}</div></div>
+    <div class="stat ${libre-C.projetsMois<0?'red':'green'}"><div class="lbl">Marge sans les projets</div><div class="val">${CHF(libre)}</div><div class="small muted">Après factures et quotidien</div></div>`);
+  let n='';
+  if(!state.projets.length) n=`<p class="muted">Ajoutez un projet pour voir s'il passe dans votre budget.</p>`;
+  else if(libre<=0) n=`<div class="warn">Pour l'instant, votre budget ne laisse pas de marge pour des projets. Commencez par le plus important avec un petit montant, ou repoussez la date : un projet plus lointain demande moins chaque mois.</div>`;
+  else if(C.projetsMois>libre) n=`<div class="warn">Vos projets demandent ${CHF(C.projetsMois)} par mois, mais la marge n'est que de ${CHF(libre)}. Repoussez une date ou baissez un montant.</div>`;
+  else n=`<div class="info">Vos projets passent dans le budget. Une astuce : un compte ou une enveloppe « projets » séparé évite de les dépenser par erreur.</div>`;
+  setHTML('pj_notes',n);
+}
+function renderPatrimoine(C){
+  const par=t=>state.comptes.filter(c=>c.type===t).reduce((s,c)=>s+num(c.solde),0);
+  const dispo=par('courant')+par('cash')+par('factures'), epar=par('epargne')+par('bloque'), autres=par('pilier3a')+par('bien')+par('autre');
+  setHTML('pt_stats',`<div class="stat"><div class="lbl">Disponible</div><div class="val">${CHF(dispo)}</div><div class="small muted">Comptes courants, factures, cash</div></div>
+    <div class="stat green"><div class="lbl">Épargne</div><div class="val">${CHF(epar)}</div><div class="small muted">Dont bloquée ${CHF(par('bloque'))}</div></div>
+    <div class="stat"><div class="lbl">Dettes</div><div class="val">${CHF(C.dettesTotal)}</div></div>
+    <div class="stat ${C.nette<0?'red':'blue'}"><div class="lbl">Fortune nette</div><div class="val">${CHF(C.nette)}</div><div class="small muted">${autres?`Dont 3e pilier et biens ${CHF(autres)}`:'Tout ce que vous avez − vos dettes'}</div></div>`);
+  let n='';
+  if(C.cal.besoin>0 && state.comptes.length) n+= dispo>=C.cal.besoin ? `<div class="info">Votre argent disponible (${CHF(dispo)}) couvre l'avance nécessaire en début de mois (${CHF(C.cal.besoin)}).</div>` : `<div class="warn">Votre argent disponible (${CHF(dispo)}) ne couvre pas l'avance nécessaire en début de mois (${CHF(C.cal.besoin)}). Voir <button class="linkbtn" onclick="goTab('calendrier')">le mois jour par jour</button>.</div>`;
+  if(C.hasAI){
+    const L=LEGAL.pc, cpl=state.profil.menage==='couple';
+    n+=`<div class="edu"><b>Fortune et PC.</b> Les économies jusqu'à ${CHF(L.franchiseFortune[cpl?'couple':'seul'])} ne réduisent pas les PC. Au-delà, 1/${L.partFortuneAI} du surplus est compté comme revenu. Au-dessus de ${CHF(L.seuilFortune[cpl?'couple':'seul'])}, il n'y a pas de PC. Attention aussi : donner ou dépenser très vite une grosse somme sans raison valable (plus d'environ ${CHF(L.dessaisissement)} par an) peut être compté comme si vous l'aviez encore.</div>`;
+  }
+  setHTML('pt_notes',n);
+  const H=state.historique;
+  setHTML('pt_hist',H.slice().reverse().map(h=>`<tr><td>${moisLabel(h.mois)}</td><td class="num">${CHF(h.nette)}</td><td style="width:44px"><button class="del" onclick="delHist('${h.mois}')" aria-label="Supprimer ce mois">✕</button></td></tr>`).join(''));
+  if(H.length<2){ setHTML('pt_chart',H.length?`<p class="small muted">Encore un mois enregistré et le graphique apparaîtra.</p>`:''); return; }
+  const W=760,Ht=220,ml=64,mr=16,mt=14,mb=30, vals=H.map(h=>h.nette);
+  let y0=Math.min(0,...vals), y1=Math.max(...vals); if(y1-y0<1) y1=y0+1; const pad=(y1-y0)*.1; y1+=pad; if(y0<0) y0-=pad;
+  const X=i=>ml+(W-ml-mr)*i/(H.length-1), Y=v=>mt+(Ht-mt-mb)*(1-(v-y0)/(y1-y0));
+  let g=[y0,(y0+y1)/2,y1].map(t=>`<line class="grid-l" x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${fmt(t)}</text>`).join('');
+  g+=`<path d="${H.map((h,i)=>(i?'L':'M')+X(i)+' '+Y(h.nette)).join(' ')}" fill="none" stroke="var(--accent)"/>`;
+  g+=H.map((h,i)=>`<circle cx="${X(i)}" cy="${Y(h.nette)}" r="4" fill="var(--accent)"><title>${moisLabel(h.mois)} : ${CHF(h.nette)}</title></circle>`).join('');
+  const step=Math.max(1,Math.ceil(H.length/8));
+  g+=H.map((h,i)=>i%step===0||i===H.length-1?`<text class="ax" x="${X(i)}" y="${Ht-8}" text-anchor="middle">${h.mois.slice(5)}/${h.mois.slice(2,4)}</text>`:'').join('');
+  setHTML('pt_chart',`<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Évolution de la fortune nette">${g}</svg>`);
 }
 
 /* =================== SAUVEGARDE =================== */
@@ -1708,8 +2222,9 @@ function pull(){
   for(const g in FIELDS) FIELDS[g].forEach(f=>{ const e=document.getElementById(g+'_'+f); if(!e) return; state[g][f]=e.type==='checkbox'?e.checked:e.value; });
 }
 function push(){
+  ['profil_jourEpargne','reserve_jour','impots_jour'].forEach(id=>{ const e=document.getElementById(id); const [g,f]=id.split('_'); if(e){ e.innerHTML=jourOptions(state[g][f]); } });
   for(const g in FIELDS) FIELDS[g].forEach(f=>{ const e=document.getElementById(g+'_'+f); if(!e) return; if(e.type==='checkbox') e.checked=!!state[g][f]; else e.value=state[g][f]==null?'':state[g][f]; });
-  renderRevenus(); renderCharges(); renderQuotidien(); renderDettes();
+  renderRevenus(); renderCharges(); renderQuotidien(); renderDettes(); renderEpargne(); renderProjets(); renderComptes();
 }
 function exportData(){
   const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
@@ -1732,22 +2247,26 @@ function resetAll(){
 
 /* =================== EXEMPLE =================== */
 function exampleState(){
-  const s=blankState();
-  s.profil=Object.assign(s.profil,{menage:'seul',canton:'VD',region:'1',fortune:'1800'});
+  const s=blankState(), n=new Date(), y=n.getFullYear();
+  const dans=k=>{ const d=new Date(y,n.getMonth()+k,1); return moisCle(d); };
+  s.profil=Object.assign(s.profil,{menage:'seul',canton:'VD',region:'1',jourEpargne:'21'});
   s.revenus=[
     {id:uid(),type:'rente_ai',label:'',amount:'1610',freq:'mensuel',jour:'20',variable:false,min:''},
     {id:uid(),type:'rente_lpp',label:'',amount:'380',freq:'mensuel',jour:'1',variable:false,min:''},
     {id:uid(),type:'salaire',label:'atelier protégé',amount:'350',freq:'mensuel',jour:'25',variable:true,min:'180'}
   ];
   s.charges=[
-    {id:uid(),cat:'logement',label:'Loyer',amount:'1290',freq:'mensuel',jour:'1'},
-    {id:uid(),cat:'lamal',label:'Caisse maladie (après subside)',amount:'310',freq:'mensuel',jour:'1'},
-    {id:uid(),cat:'energie',label:'Électricité',amount:'165',freq:'trimestriel',jour:''},
-    {id:uid(),cat:'telecom',label:'Téléphone portable',amount:'29',freq:'mensuel',jour:'5'},
-    {id:uid(),cat:'transport',label:'Abonnement bus',amount:'52',freq:'mensuel',jour:'1'},
-    {id:uid(),cat:'assurance',label:'Assurance ménage & RC',amount:'190',freq:'annuel',jour:''},
-    {id:uid(),cat:'abonnement',label:'Streaming',amount:'13',freq:'mensuel',jour:'12'}
-  ];
+    {id:uid(),cat:'logement',label:'Loyer',amount:'1290',freq:'mensuel',jour:'1',mois:''},
+    {id:uid(),cat:'energie',label:'Électricité',amount:'165',freq:'trimestriel',jour:'',mois:''},
+    {id:uid(),cat:'telecom',label:'Téléphone portable',amount:'29',freq:'mensuel',jour:'5',mois:''},
+    {id:uid(),cat:'transport',label:'Abonnement bus',amount:'52',freq:'mensuel',jour:'1',mois:''},
+    {id:uid(),cat:'serafe',label:'Serafe',amount:'335',freq:'annuel',jour:'',mois:'4'},
+    {id:uid(),cat:'abonnement',label:'Streaming',amount:'13',freq:'mensuel',jour:'12',mois:''},
+    {id:uid(),cat:'lamal',label:'Caisse maladie (après subside)',amount:'310',freq:'mensuel',jour:'1',mois:''},
+    {id:uid(),cat:'menage_rc',label:'Ménage & RC',amount:'190',freq:'annuel',jour:'',mois:'3'},
+    {id:uid(),cat:'impot_vehicule',label:'',amount:'0',freq:'annuel',jour:'',mois:''}
+  ].filter(c=>c.cat!=='impot_vehicule');
+  s.impots={actif:true,revenu:'',deductions:'',tauxCC:'',dernier:'',jour:''};
   s.quotidien=[
     {id:uid(),label:'Courses (nourriture)',amount:'110',freq:'hebdomadaire'},
     {id:uid(),label:'Hygiène et ménage',amount:'60',freq:'mensuel'},
@@ -1756,10 +2275,21 @@ function exampleState(){
     {id:uid(),label:'Imprévus du quotidien',amount:'40',freq:'mensuel'}
   ];
   s.dettes=[
-    {id:uid(),nom:'Impôts 2024',type:'impots',restant:'1400',mensualite:'50',poursuite:false},
-    {id:uid(),nom:'Dentiste',type:'facture',restant:'480',mensualite:'40',poursuite:false}
+    {id:uid(),nom:'Impôts 2024',type:'impots',restant:'1400',mensualite:'50',jour:'',poursuite:false},
+    {id:uid(),nom:'Dentiste',type:'facture',restant:'480',mensualite:'40',jour:'',poursuite:false}
   ];
-  s.reserve={objectif:'1500',actuel:'250',mensuel:'20'};
+  s.reserve={objectif:'1500',actuel:'250',mensuel:'20',jour:''};
+  s.epargne=[{id:uid(),label:'Pour plus tard',compte:'Épargne bloquée',montant:'10',jour:''}];
+  s.projets=[
+    {id:uid(),type:'cadeaux',nom:'Cadeaux de Noël',cible:'200',date:(n.getMonth()+1>=12?y+1:y)+'-12',deja:'60',jour:'',recurrent:true,inclus:true},
+    {id:uid(),type:'voyage',nom:'Week-end au Tessin',cible:'400',date:dans(10),deja:'0',jour:'',recurrent:false,inclus:false}
+  ];
+  s.comptes=[
+    {id:uid(),type:'courant',nom:'Compte courant',solde:'1450'},
+    {id:uid(),type:'epargne',nom:'Réserve',solde:'250'},
+    {id:uid(),type:'bloque',nom:'Épargne bloquée',solde:'300'}
+  ];
+  s.historique=[{mois:dans(-2),actifs:1700,dettes:2100,nette:-400},{mois:dans(-1),actifs:1880,dettes:1970,nette:-90}];
   s.aides={subside:'ok'};
   s.pc={loyer:'',lamal:'455'};
   return s;
@@ -1772,7 +2302,7 @@ function loadExample(){
 /* =================== DÉMARRAGE =================== */
 function init(){
   buildTabs(); buildChips();
-  document.getElementById('profil_canton').innerHTML=`<option value="">—</option>`+Object.entries(CANTONS).sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  document.getElementById('profil_canton').innerHTML=`<option value="">—</option>`+Object.entries(CANTONS).sort((a,b)=>a[1][0].localeCompare(b[1][0],'fr')).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
   document.querySelectorAll('.annee-legale').forEach(e=>e.textContent=LEGAL.annee);
   const saved=localStorage.getItem(LS_KEY);
   if(saved){ try{ state=normalizeState(JSON.parse(saved)); }catch(e){ state=blankState(); } }
@@ -1781,7 +2311,6 @@ function init(){
 }
 window.addEventListener('DOMContentLoaded',init);
 </script>
-
 <script>
 /* =================== INTERFACE =================== */
 (function(){
