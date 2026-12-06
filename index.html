@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Budget Essentiel</title>
+<meta name="description" content="Un budget simple et bienveillant pour les personnes avec un petit revenu, un revenu irrégulier ou une rente AI, en Suisse. 100 % local.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Budget Essentiel">
+<script>
+  // Thème et taille du texte choisis par l'utilisateur (appliqués avant l'affichage)
+  (function(){ try{ var t=localStorage.getItem('budget_essentiel_theme'); if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
+    var f=localStorage.getItem('budget_essentiel_fs'); if(f==='1'||f==='2') document.documentElement.setAttribute('data-fs',f); }catch(e){} })();
+</script>
+<style>
+  /* =================================================================
+     CHARTE GRAPHIQUE — reprise de « Mon Budget Suisse » (Budget-save)
+     Police : Source Sans 3 (incluse dans le dossier fonts/, licence OFL).
+     Les noms d'origine (--rouge, --vert, --txt, --muted…) sont conservés
+     car le script les utilise aussi.
+     ================================================================= */
+  @font-face{font-family:"Source Sans 3";font-style:normal;font-weight:200 900;font-display:swap;
+    src:url("fonts/source-sans-3-latin.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+  :root{
+    --rouge:#C8102E; --rouge-fonce:#A30D25; --rouge-bg:#FBECEE;
+    --vert:#1E7A4C; --vert-bg:#EAF3EE;
+    --orange:#9A5B00; --orange-bg:#FAF3E7;
+    --bleu:#3D4A57; --bleu-bg:#EEF1F4;
+    --accent:#0E6E6B; --accent-h:#0A5653;
+
+    --bg:#F3F3F2; --card:#FFFFFF; --surface:#FAFAF9; --surface-2:#F0F0EF; --field:#FFFFFF;
+    --txt:#2B2B2B; --txt-2:#474747; --muted:#737373; --bord:#E2E2E0; --bord-2:#CBCBC8; --bord-h:#8F8F8B;
+
+    --primary:#2B2B2B; --primary-bg:#F3F3F2; --primary-ring:rgba(43,43,43,.14);
+    --brand:#0E6E6B;
+    --info-bg:#F2F4F6; --info-bd:#5F6E7C; --info-txt:#2B2B2B;
+    --warn-bd:#B7791F; --warn-txt:#5A3B00;
+
+    --side-bg:#FFFFFF; --side-txt:#474747; --side-muted:#8A8A87; --side-hover:#F6F6F5; --side-active:#F1F1F0; --side-bord:#E2E2E0;
+    --appbar-bg:rgba(255,255,255,.95);
+
+    --shadow-card:0 1px 2px rgba(0,0,0,.05),0 1px 1px rgba(0,0,0,.03);
+    --shadow-card-h:0 12px 32px -20px rgba(0,0,0,.25),0 2px 6px -2px rgba(0,0,0,.06);
+    --shadow-hover:0 16px 30px -16px rgba(0,0,0,.30),0 4px 10px -4px rgba(0,0,0,.10);
+    --shadow-btn:0 8px 16px -10px rgba(0,0,0,.40);
+    --shadow-pop:0 18px 36px -14px rgba(0,0,0,.28),0 4px 10px -4px rgba(0,0,0,.10);
+    --radius:0; --radius-md:0; --radius-sm:0;
+    --side-w:256px;
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --font:"Source Sans 3","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='1.75' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --rouge:#F0707E; --rouge-fonce:#E5485A; --rouge-bg:rgba(240,112,126,.12);
+      --vert:#5CC392; --vert-bg:rgba(92,195,146,.12);
+      --orange:#E3A64B; --orange-bg:rgba(227,166,75,.12);
+      --bleu:#A9B7C4; --bleu-bg:rgba(169,183,196,.10);
+      --accent:#4FC3B9; --accent-h:#6FD3CA;
+      --bg:#121212; --card:#1B1B1B; --surface:#202020; --surface-2:#262626; --field:#161616;
+      --txt:#EDEDED; --txt-2:#C9C9C9; --muted:#9B9B9B; --bord:#2C2C2C; --bord-2:#3B3B3B; --bord-h:#6A6A6A;
+      --primary:#EDEDED; --primary-bg:#242424; --primary-ring:rgba(237,237,237,.16);
+      --info-bg:#1E2226; --info-bd:#7D8C99; --info-txt:#DADADA;
+      --warn-bd:#C99540; --warn-txt:#F1D7A6;
+      --side-bg:#171717; --side-txt:#C9C9C9; --side-muted:#8A8A8A; --side-hover:#1F1F1F; --side-active:#242424; --side-bord:#2A2A2A;
+      --appbar-bg:rgba(27,27,27,.95);
+      --shadow-card:0 1px 2px rgba(0,0,0,.35);
+      --shadow-card-h:0 14px 34px -18px rgba(0,0,0,.8);
+      --shadow-hover:0 18px 34px -16px rgba(0,0,0,.85),0 4px 10px -4px rgba(0,0,0,.5);
+      --shadow-btn:0 8px 18px -10px rgba(0,0,0,.9);
+      --shadow-pop:0 18px 36px -14px rgba(0,0,0,.7),0 4px 10px -4px rgba(0,0,0,.5);
+      --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239B9B9B' stroke-width='1.75' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --rouge:#F0707E; --rouge-fonce:#E5485A; --rouge-bg:rgba(240,112,126,.12);
+    --vert:#5CC392; --vert-bg:rgba(92,195,146,.12);
+    --orange:#E3A64B; --orange-bg:rgba(227,166,75,.12);
+    --bleu:#A9B7C4; --bleu-bg:rgba(169,183,196,.10);
+    --accent:#4FC3B9; --accent-h:#6FD3CA;
+    --bg:#121212; --card:#1B1B1B; --surface:#202020; --surface-2:#262626; --field:#161616;
+    --txt:#EDEDED; --txt-2:#C9C9C9; --muted:#9B9B9B; --bord:#2C2C2C; --bord-2:#3B3B3B; --bord-h:#6A6A6A;
+    --primary:#EDEDED; --primary-bg:#242424; --primary-ring:rgba(237,237,237,.16);
+    --info-bg:#1E2226; --info-bd:#7D8C99; --info-txt:#DADADA;
+    --warn-bd:#C99540; --warn-txt:#F1D7A6;
+    --side-bg:#171717; --side-txt:#C9C9C9; --side-muted:#8A8A8A; --side-hover:#1F1F1F; --side-active:#242424; --side-bord:#2A2A2A;
+    --appbar-bg:rgba(27,27,27,.95);
+    --shadow-card:0 1px 2px rgba(0,0,0,.35);
+    --shadow-card-h:0 14px 34px -18px rgba(0,0,0,.8);
+    --shadow-hover:0 18px 34px -16px rgba(0,0,0,.85),0 4px 10px -4px rgba(0,0,0,.5);
+    --shadow-btn:0 8px 18px -10px rgba(0,0,0,.9);
+    --shadow-pop:0 18px 36px -14px rgba(0,0,0,.7),0 4px 10px -4px rgba(0,0,0,.5);
+    --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239B9B9B' stroke-width='1.75' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    color-scheme:dark;
+  }
+
+  /* =================== BASE =================== */
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:150px}
+  body{margin:0;font-family:var(--font);background:var(--bg);color:var(--txt);font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-kerning:normal}
+  h1,h2,h3{margin:0 0 .4em;color:var(--txt);font-weight:600;letter-spacing:-.005em}
+  b,strong{font-weight:600}
+  a{color:var(--txt);font-weight:600;text-decoration:underline;text-decoration-color:var(--bord-2);text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
+  a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+  ::selection{background:rgba(200,16,46,.16)}
+  :focus-visible{outline:2px solid var(--txt);outline-offset:2px}
+  svg.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
+
+  /* =================== BOUTONS =================== */
+  button{font-family:inherit;font-size:14px;line-height:1.25;cursor:pointer;border:1px solid transparent;border-radius:0;padding:9px 16px;font-weight:600;letter-spacing:.01em;
+    color:inherit;background:none}
+  button:disabled{cursor:not-allowed;opacity:.5}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-h);border-color:var(--accent-h)}
+  .btn-ghost{background:var(--card);color:var(--txt);border-color:var(--bord-2)}
+  .btn-ghost:hover{border-color:var(--txt)}
+  .btn-danger{background:var(--card);color:var(--rouge);border-color:var(--bord-2)}
+  .btn-danger:hover{border-color:var(--rouge);background:var(--rouge-bg)}
+  .btn-sm{padding:7px 13px;font-size:13.5px}
+  .head-actions button{display:inline-flex;align-items:center;gap:8px;height:36px;white-space:nowrap}
+
+  /* =================== CHAMPS =================== */
+  input,select{font-family:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--bord-2);border-radius:0;background:var(--field);color:var(--txt);
+    width:100%;min-height:42px;box-shadow:none}
+  input::placeholder{color:var(--muted);opacity:.7}
+  input:hover,select:hover{border-color:var(--bord-h)}
+  input:focus,select:focus{outline:none;border-color:var(--txt);box-shadow:inset 0 -2px 0 var(--accent)}
+  input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+  input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+  select{-webkit-appearance:none;appearance:none;padding-right:36px;cursor:pointer;
+    background-image:var(--chev);background-repeat:no-repeat;background-position:right 11px center;background-size:16px}
+  input[type=checkbox],input[type=radio]{width:16px;height:16px;min-height:0;box-shadow:none;accent-color:var(--accent);cursor:pointer}
+  label{font-size:14px;color:var(--txt-2);font-weight:600;display:block;margin-bottom:6px;letter-spacing:.01em}
+  .inline-help{font-size:13.5px;color:var(--muted);margin-top:5px;line-height:1.45}
+  .toggle-line{display:flex;align-items:center;gap:9px;margin:0 0 6px}
+  .toggle-line input{margin:0}
+
+  /* =================== STRUCTURE DE L'APPLICATION =================== */
+  .app{min-height:100vh;min-height:100dvh}
+  .sidebar{position:fixed;top:0;bottom:0;left:0;width:var(--side-w);z-index:60;display:flex;flex-direction:column;
+    background:var(--side-bg);color:var(--side-txt);border-right:1px solid var(--side-bord)}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+  .sidebar .brand{padding:24px 24px 22px;border-bottom:1px solid var(--side-bord);margin-bottom:16px}
+  .brand-mark{width:34px;height:34px;flex:none;display:grid;place-items:center;background:var(--brand)}
+  .brand-mark svg{width:20px;height:20px}
+  .brand-txt{display:flex;flex-direction:column;min-width:0}
+  .brand-name{font-weight:700;font-size:17px;color:var(--txt);letter-spacing:-.01em;line-height:1.1}
+  .brand-sub{font-size:10.5px;color:var(--side-muted);font-weight:600;letter-spacing:.16em;text-transform:uppercase;margin-top:5px}
+  .side-label{padding:8px 24px 10px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--side-muted)}
+
+  /* Étapes du parcours (navigation principale) */
+  nav.steps{display:flex;flex-direction:column;gap:0;padding:0}
+  nav.steps button{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 24px;border:0;
+    color:var(--side-txt);font-size:15px;font-weight:500;letter-spacing:0}
+  nav.steps button::before{content:"";flex:none;width:18px;height:18px;background:currentColor;opacity:.7;
+    -webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+  nav.steps button .long{order:1;flex:1;min-width:0}
+  nav.steps button .n{order:2;flex:none;min-width:22px;height:20px;padding:0 6px;font-size:11.5px;font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--side-bord);color:var(--side-muted);font-variant-numeric:tabular-nums}
+  nav.steps .short{display:none}
+  nav.steps button:hover{background:var(--side-hover);color:var(--txt)}
+  nav.steps button.active{background:var(--side-active);color:var(--txt);font-weight:600}
+  nav.steps button.active::before{opacity:1;background:var(--accent)}
+  nav.steps button.active::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+  nav.steps button.active .n{background:var(--accent);border-color:var(--accent);color:#fff}
+  nav.steps button[data-step="1"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1'/%3E%3Cpath d='M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'/%3E%3C/svg%3E")}
+  nav.steps button[data-step="2"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18M5 18h14M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 3l9 5H3z'/%3E%3C/svg%3E")}
+  nav.steps button[data-step="3"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")}
+  nav.steps button[data-step="4"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='1.5'/%3E%3C/svg%3E")}
+  nav.steps button[data-step="5"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")}
+  nav.steps button[data-step="6"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m15.5 8.5-2 5-5 2 2-5z'/%3E%3C/svg%3E")}
+
+  .side-foot{margin-top:auto;padding:18px 22px 22px;border-top:1px solid var(--side-bord)}
+  .privacy{display:flex;gap:11px;align-items:flex-start;font-size:12.5px;line-height:1.5;color:var(--side-muted)}
+  .privacy .ic{width:16px;height:16px;color:var(--vert);margin-top:2px}
+  .privacy b{color:var(--txt);font-weight:600;display:block;margin-bottom:2px;cursor:help}
+
+  .workspace{margin-left:var(--side-w);min-width:0;min-height:100vh;display:flex;flex-direction:column}
+  .appbar{position:sticky;top:0;z-index:50;background:var(--appbar-bg);border-bottom:1px solid var(--bord);
+    -webkit-backdrop-filter:saturate(160%) blur(12px);backdrop-filter:saturate(160%) blur(12px)}
+  header.topbar{max-width:1240px;margin:0 auto;padding:24px 40px 16px;display:flex;align-items:flex-end;gap:16px}
+  .topbar .brand-m{display:none}
+  .page-head{flex:1;min-width:0}
+  .eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .page-head h1{font-size:30px;font-weight:300;letter-spacing:-.015em;margin:6px 0 0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .page-head h1 .t-short{display:none}
+  .head-actions{display:flex;align-items:center;gap:8px;flex:none}
+  .btn-group{display:inline-flex}
+  .btn-group>button+button{margin-left:-1px}
+  .btn-icon{width:36px;padding:0!important;justify-content:center}
+  .i-sun{display:none}
+  :root[data-theme="dark"] .i-sun{display:block} :root[data-theme="dark"] .i-moon{display:none}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .i-sun{display:block} :root:not([data-theme="light"]) .i-moon{display:none} }
+  .install-btn{display:none!important}
+  .can-install .install-btn{display:inline-flex!important}
+
+  .save-state{display:none;font-size:12.5px;color:var(--muted);align-items:center;gap:7px;cursor:help;white-space:nowrap}
+  .dot{width:7px;height:7px;background:var(--vert);flex:none}
+
+  /* Sous-onglets de l'étape : soulignés, sobres */
+  nav.tabs{max-width:1240px;margin:0 auto;padding:0 40px;display:flex;gap:28px;flex-wrap:wrap}
+  nav.tabs.hidden{display:none}
+  nav.tabs button{display:inline-flex;align-items:center;padding:12px 0 11px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;
+    color:var(--muted);font-size:14.5px;font-weight:500;white-space:nowrap;letter-spacing:.005em}
+  nav.tabs button[hidden]{display:none}
+  nav.tabs button:hover{color:var(--txt);border-bottom-color:var(--bord-2)}
+  nav.tabs button.active{color:var(--txt);border-bottom-color:var(--accent);font-weight:600}
+
+  main{width:100%;max-width:1240px;margin:0 auto;padding:32px 40px 64px;flex:1}
+  .tab-page{display:none}
+  .tab-page.active{display:block;animation:fade .32s var(--ease)}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  footer{max-width:1240px;width:100%;margin:0 auto;padding:0 40px 40px;color:var(--muted);font-size:12.5px;line-height:1.65}
+  footer .foot-inner{border-top:1px solid var(--bord);padding-top:18px}
+  footer p{margin:0 0 8px}
+
+  /* =================== CARTES & CONTENU =================== */
+  .card{background:var(--card);border:1px solid var(--bord);padding:28px 30px;margin-bottom:24px;box-shadow:var(--shadow-card);transition:box-shadow .35s var(--ease)}
+  .card h2{position:relative;font-size:19px;font-weight:600;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;line-height:1.3;padding-top:16px}
+  .card h2::before{content:"";position:absolute;left:0;top:0;width:28px;height:2px;background:var(--accent)}
+  .card h2 select{flex:none}
+  .h-ico{display:none}
+  .card h3{font-weight:600}
+  .card .sub:not(tr){color:var(--muted);font-size:14.5px;margin:0 0 22px;max-width:880px}
+  .card h2 + .grid, .card h2 + div{margin-top:16px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  @media(max-width:1360px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:720px){.g2,.g3,.g4,.g5{grid-template-columns:minmax(0,1fr)}}
+  .hr{height:1px;background:var(--bord);margin:24px 0;border:none}
+  .muted{color:var(--muted)} .small{font-size:13px}
+
+  /* Indicateurs (KPI) */
+  .stat{position:relative;min-width:0;background:var(--card);border:1px solid var(--bord);padding:16px 18px}
+  .stat::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:2px;background:var(--bord-2)}
+  .stat.green::before{background:var(--vert)} .stat.red::before{background:var(--rouge)} .stat.blue::before{background:var(--bleu)}
+  .stat .lbl{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.1em;line-height:1.35}
+  .stat .val{font-size:26px;font-weight:400;margin-top:8px;letter-spacing:-.01em;line-height:1.15;font-variant-numeric:tabular-nums lining-nums;color:var(--txt)}
+  .stat .small{margin-top:4px}
+  .stat.green .val{color:var(--vert)} .stat.red .val{color:var(--rouge)} .stat.blue .val{color:var(--bleu)}
+
+  /* Lignes de saisie (frais, comptes, objectifs, dettes…) */
+  .row{display:grid;grid-template-columns:2fr 1.2fr 1.3fr auto;gap:14px;align-items:end;margin-bottom:10px;
+    padding:16px;border:1px solid var(--bord);background:var(--surface)}
+  .row:hover{border-color:var(--bord-2)}
+  .row.pay{grid-template-columns:1.8fr 1fr 1.1fr 1.4fr 110px}
+  .row.ep{grid-template-columns:2fr 1.2fr 1.3fr 110px}
+  .row.ins{grid-template-columns:1.3fr 1.2fr .9fr 1fr 1.3fr auto}
+  .row.obj{grid-template-columns:1.6fr 1fr 1fr 1fr auto}
+  .row.dette{grid-template-columns:1.5fr 1.1fr 1fr .8fr 1fr .9fr auto}
+  .ins-card .row{padding:0;border:0;background:none;margin-bottom:8px}
+  .delcell{text-align:right}
+  @media(max-width:720px){.row,.row.pay,.row.ep,.row.ins,.row.obj,.row.dette{grid-template-columns:1fr 1fr}.row .full,.row .paycell{grid-column:1/-1}
+    .row.pay .delcell,.row.ins .delcell{grid-column:1/-1;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center}}
+  .obj-out{grid-column:1/-1;font-size:13.5px}
+  .badge-freq{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .del{display:inline-grid;place-items:center;width:42px;height:42px;padding:0;background:var(--card);color:var(--muted);border:1px solid var(--bord-2);font-weight:400;font-size:15px}
+  .del:hover{color:var(--rouge);border-color:var(--rouge);background:var(--rouge-bg)}
+  td .del{width:32px;height:32px}
+  .add-btn{width:100%;padding:13px;margin-top:6px;border:1px dashed var(--bord-2);background:transparent;color:var(--txt-2);font-weight:600}
+  .add-btn:hover{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--card)}
+  .row-hint{grid-column:1/-1;font-size:13px;background:var(--orange-bg);color:var(--warn-txt);border-left:2px solid var(--warn-bd);padding:9px 12px}
+  .row-hint:empty{display:none}
+  .row-hint button{padding:3px 10px;font-size:12.5px;margin-left:6px;background:var(--card);border:1px solid var(--warn-bd);color:var(--warn-txt)}
+  .pay-legend{font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--bord);padding:12px 15px;margin:0 0 18px;line-height:1.6}
+  .split{font-size:13px;margin-top:4px}
+  .suivi-in{width:110px;min-width:90px;margin-left:auto;padding:6px 9px;min-height:34px}
+  @media(max-width:720px){.hide-m{display:none}.suivi-in{width:80px;min-width:70px}}
+
+  /* Progression */
+  .prog{height:6px;background:var(--surface-2);overflow:hidden;margin:8px 0}
+  .prog>div{height:100%;background:var(--vert);transition:width .4s var(--ease)}
+  .progress{height:6px;background:var(--surface-2);overflow:hidden;margin-top:10px}
+  .progress>div{height:100%;background:var(--txt);transition:width .4s var(--ease)}
+
+  /* Graphiques */
+  .chart-wrap{position:relative} .chart-wrap svg{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible}
+  .chart-wrap .ax{fill:var(--muted);font-size:11.5px;font-family:var(--font)} .chart-wrap .grid-l{stroke:var(--bord);stroke-width:1}
+  .chart-wrap path{stroke-width:2}
+  .chart-wrap circle{stroke:var(--card)}
+  .chart-tip{position:absolute;pointer-events:none;background:var(--card);color:var(--txt);border:1px solid var(--bord-2);box-shadow:var(--shadow-pop);
+    padding:8px 12px;font-size:13px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));display:none;z-index:2}
+  .bar-wrap{margin:14px 0}
+  .bar-track{height:26px;background:var(--surface-2);overflow:hidden;display:flex}
+  .bar-seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;letter-spacing:.02em}
+  .bar-track.gap{gap:1px;background:transparent}
+  .swatch{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+  .cmp-row{display:grid;grid-template-columns:120px 1fr 120px;gap:12px;align-items:center;margin:10px 0}
+  .cmp-lbl{font-size:13.5px;font-weight:600;color:var(--txt-2)} .cmp-val{font-size:14px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+  .cmp-track{height:26px;display:flex;gap:1px;background:var(--surface-2);overflow:hidden}
+  .seg-gap{background:repeating-linear-gradient(45deg,var(--rouge-bg),var(--rouge-bg) 5px,var(--card) 5px,var(--card) 10px);box-shadow:inset 0 0 0 1px var(--rouge)}
+  @media(max-width:720px){.cmp-row{grid-template-columns:1fr auto}.cmp-track{grid-column:1/-1}}
+  /* Palette sobre pour les graphiques (remplace à l'écran les couleurs vives d'origine) */
+  [style*="background:#d52b1e"]{background-color:#C8102E!important}
+  [style*="background:#2563eb"]{background-color:#3D4A57!important}
+  [style*="background:#0d9488"]{background-color:#7C8E9C!important}
+  [style*="background:#7c3aed"]{background-color:#A88B5E!important}
+  [style*="background:#e08c00"]{background-color:#C2873A!important}
+  [style*="background:#475569"]{background-color:#5C5C5C!important}
+  [style*="background:#1f9d55"]{background-color:#2E7D5B!important}
+  [style*="background:#10b981"]{background-color:#6BA888!important}
+  [style*="background:#b45309"]{background-color:#8F6339!important}
+  [style*="background:#0891b2"]{background-color:#557F92!important}
+  [style*="background:#64748b"]{background-color:#9A9A96!important}
+  [stroke="#d52b1e"]{stroke:#C8102E} [fill="#d52b1e"]{fill:#C8102E}
+  [stroke="#2563eb"]{stroke:#3D4A57} [fill="#2563eb"]{fill:#3D4A57}
+  [stroke="#0d9488"]{stroke:#7C8E9C} [fill="#0d9488"]{fill:#7C8E9C}
+  [stroke="#7c3aed"]{stroke:#A88B5E} [fill="#7c3aed"]{fill:#A88B5E}
+  [stroke="#1f9d55"]{stroke:#2E7D5B} [fill="#1f9d55"]{fill:#2E7D5B}
+  [stroke="#10b981"]{stroke:#6BA888} [fill="#10b981"]{fill:#6BA888}
+  :root[data-theme="dark"] [stroke="#2563eb"]{stroke:#A9B7C4} :root[data-theme="dark"] [fill="#2563eb"]{fill:#A9B7C4}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) [stroke="#2563eb"]{stroke:#A9B7C4} :root:not([data-theme="light"]) [fill="#2563eb"]{fill:#A9B7C4} }
+
+  /* Tableaux */
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--bord);vertical-align:middle}
+  th{font-size:11.5px;text-transform:uppercase;color:var(--muted);letter-spacing:.1em;font-weight:600;background:var(--surface);white-space:nowrap;border-bottom-color:var(--bord-2)}
+  tbody tr{transition:background-color .15s}
+  tbody tr:hover>td{background:var(--surface)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tbl-wrap{overflow-x:auto}
+  .tbl-wrap td.num{white-space:nowrap}
+  tr.total td{font-weight:700;border-top:1px solid var(--txt);border-bottom:none;background:transparent}
+  tr.sub td{font-weight:600;background:var(--surface);color:var(--txt)}
+  td.neg{color:var(--rouge)} td.pos{color:var(--vert)}
+  tr.total.pos td:last-child{color:var(--vert)} tr.total.neg td:last-child{color:var(--rouge)}
+  tr.hl td, tbody tr.hl:hover>td{background:var(--surface-2);font-weight:600}
+  tr.best td, tbody tr.best:hover>td{background:var(--vert-bg)}
+  @media(max-width:720px){table{font-size:13px}th,td{padding:9px 7px}th{font-size:10.5px;letter-spacing:.06em;white-space:normal}}
+
+  /* Badges & encadrés */
+  .pill{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:2px 8px;line-height:1.5;white-space:nowrap;letter-spacing:.01em}
+  .pill.green{background:var(--vert-bg);color:var(--vert)}
+  .pill.red{background:var(--rouge-bg);color:var(--rouge)}
+  .pill.orange{background:var(--orange-bg);color:var(--orange)}
+  .pill.blue{background:var(--bleu-bg);color:var(--bleu)}
+  .info{background:var(--info-bg);border-left:3px solid var(--info-bd);color:var(--info-txt);padding:13px 16px;font-size:14px;margin:16px 0;line-height:1.55}
+  .warn{background:var(--orange-bg);border-left:3px solid var(--warn-bd);color:var(--warn-txt);padding:13px 16px;font-size:14px;margin:16px 0;line-height:1.55}
+  .info a,.warn a{color:inherit;text-decoration-color:currentColor}
+  .edu{font-size:13.5px;color:var(--muted);background:transparent;border:1px solid var(--bord);border-left:3px solid var(--bord-2);padding:13px 16px;margin-bottom:22px;line-height:1.6}
+
+  .ins-card{border:1px solid var(--bord);padding:18px;margin-bottom:12px;background:var(--surface)}
+  .ins-card .links a{display:inline-block;margin-right:14px;font-size:13.5px}
+  .idea{background:var(--card)}
+  .idea h3{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .idea p{margin:4px 0;font-size:14px}
+
+  /* Modèles de budget */
+  .model{border:1px solid var(--bord-2);padding:18px 20px;cursor:pointer;background:var(--card)}
+  .model:hover{border-color:var(--bord-h)}
+  .model.sel{border-color:var(--txt);background:var(--surface);box-shadow:inset 3px 0 0 var(--accent)}
+  .model h3{font-size:16px;margin-bottom:6px}
+  .model .pct{font-size:13.5px;color:var(--muted)}
+
+  /* Questionnaire */
+  .q{padding:18px 0;border-top:1px solid var(--bord)}
+  .q.first{border-top:none;padding-top:6px}
+  .q-title{font-weight:600;display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+  .q-num{flex:none;width:24px;height:24px;border:1px solid var(--bord-2);color:var(--txt);font-size:12.5px;font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;margin-top:-1px;font-variant-numeric:tabular-nums}
+  .q .inline-help{margin-left:36px}
+  .q-opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0 36px}
+  @media(max-width:720px){.q-opts,.q .inline-help{margin-left:0}}
+  label.q-opt{display:flex;align-items:center;gap:10px;border:1px solid var(--bord-2);padding:10px 15px;cursor:pointer;
+    font-size:14.5px;color:var(--txt);font-weight:400;margin:0;background:var(--card)}
+  label.q-opt:hover{border-color:var(--bord-h)}
+  label.q-opt.sel{border-color:var(--txt);background:var(--surface);box-shadow:inset 3px 0 0 var(--accent);font-weight:600}
+  label.q-opt input{margin:0}
+
+  /* Profil & stratégie */
+  .gauge{display:flex;gap:3px;margin:16px 0 8px}
+  .gauge div{flex:1;height:6px;background:var(--bord)}
+  .gauge-lbl{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center;font-size:12px;color:var(--muted)}
+  .gauge-lbl span.on{color:var(--txt);font-weight:700}
+  .prof-name{font-size:30px;font-weight:300;letter-spacing:-.015em}
+  .reasons{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+  .reasons li{padding:4px 0}
+  .prio{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--bord)}
+  .prio:first-child{border-top:none;padding-top:4px}
+  .prio .ico{flex:none;width:32px;height:32px;margin:0;padding:0;border:0;display:flex;align-items:center;justify-content:center;font-size:0;line-height:0;overflow:hidden}
+  .prio .ico::after{content:"";width:16px;height:16px;background:var(--muted);-webkit-mask:var(--pi) center/contain no-repeat;mask:var(--pi) center/contain no-repeat}
+  .prio .ico.ok{background:var(--vert-bg);--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Cpath d='M4.5 12.5l5 5L20 7'/%3E%3C/svg%3E")}
+  .prio .ico.todo{background:var(--orange-bg);--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E")}
+  .prio .ico.ko{background:var(--rouge-bg);--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+  .prio .ico.info{background:var(--info-bg);--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M12 10v9M12 5v2.5'/%3E%3C/svg%3E")}
+  .prio .ico.ok::after{background:var(--vert)} .prio .ico.todo::after{background:var(--orange)} .prio .ico.ko::after{background:var(--rouge)} .prio .ico.info::after{background:var(--info-bd)}
+  .prio h3{font-size:16px;margin:4px 0 2px}
+  .prio p{margin:0;font-size:14px;color:var(--muted)}
+
+  /* =================== ÉCRANS MOYENS =================== */
+  @media (max-width:1180px){
+    .head-actions .btn-lbl{display:none}
+    .head-actions .btn-group>button,.head-actions .btn-danger{width:36px;padding:0;justify-content:center}
+    nav.tabs{gap:22px}
+  }
+
+  /* =================== MOBILE & TABLETTE : navigation en bas =================== */
+  @media (max-width:900px){
+    html{scroll-padding-top:70px}
+    .sidebar{top:auto;bottom:0;left:0;right:0;width:auto;flex-direction:row;background:var(--card);
+      border-right:0;border-top:1px solid var(--bord);padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -10px 24px -14px rgba(0,0,0,.25)}
+    .sidebar .brand,.side-label,.side-foot{display:none}
+    nav.steps{flex-direction:row;width:100%;padding:0;gap:0}
+    nav.steps button{flex:1 1 0;min-width:0;flex-direction:column;gap:5px;padding:11px 2px 9px;text-align:center;
+      color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.01em}
+    nav.steps button::before{width:20px;height:20px;opacity:1}
+    nav.steps .long,nav.steps button .n{display:none}
+    nav.steps .short{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    nav.steps button:hover{background:none;color:var(--txt)}
+    nav.steps button.active{background:none;color:var(--txt)}
+    nav.steps button.active::after{left:22%;right:22%;top:0;bottom:auto;width:auto;height:2px}
+
+    .workspace{margin-left:0;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+    .appbar{display:contents}
+    header.topbar{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "title save";align-items:center;
+      gap:16px 12px;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;background:var(--card);border-bottom:1px solid var(--bord)}
+    .topbar .brand-m{display:flex;grid-area:brand;gap:10px}
+    .topbar .brand-m .brand-mark{width:30px;height:30px}
+    .topbar .brand-m .brand-mark svg{width:17px;height:17px}
+    .topbar .brand-m .brand-name{font-size:16px}
+    .can-install .topbar .brand-m .brand-name{display:none}
+    .head-actions{grid-area:actions;gap:4px}
+    .head-actions button{height:34px}
+    .btn-icon,.head-actions .btn-group>button,.head-actions .btn-danger{width:34px}
+    .page-head{grid-area:title;align-self:end}
+    .page-head h1{font-size:25px}
+    .page-head h1 .t-long{display:none} .page-head h1 .t-short{display:inline}
+    .save-state{display:flex;grid-area:save;align-self:end;margin-bottom:4px}
+
+    nav.tabs{position:sticky;top:0;z-index:40;width:100%;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:22px;
+      padding:0 18px;background:var(--appbar-bg);border-bottom:1px solid var(--bord);
+      -webkit-backdrop-filter:saturate(160%) blur(12px);backdrop-filter:saturate(160%) blur(12px)}
+    nav.tabs::-webkit-scrollbar{display:none}
+    nav.tabs button{flex:none;padding:13px 0 12px}
+
+    main{padding:20px 16px 32px}
+    footer{padding:0 16px 24px}
+  }
+  @media (max-width:720px){
+    .card{padding:22px 18px;margin-bottom:16px}
+    .card h2{font-size:17.5px;gap:10px}
+    .card .sub:not(tr){margin-bottom:18px}
+    .grid{gap:10px}
+    /* Indicateurs en liste compacte : libellé à gauche, valeur à droite */
+    .grid > .stat{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:13px 14px 13px 16px}
+    .grid > .stat::before{top:-1px;bottom:-1px;left:-1px;right:auto;width:2px;height:auto}
+    .grid > .stat .val{margin-top:0;font-size:19px;text-align:right}
+    .grid > .stat .small{grid-column:1/-1}
+  }
+  @media (max-width:340px){ .save-state{display:none} }
+
+  /* =================================================================
+     INTERACTIONS — les cases se soulèvent avec une ombre au survol
+     (ordinateur) et quand le doigt les touche (iPad, téléphone).
+     Seuls la position, l'ombre et les couleurs s'animent : c'est ce
+     qui reste fluide, même sur un téléphone modeste.
+     ================================================================= */
+  button,a,label,select,input,.model{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  button,select,input,.model,label.q-opt,.stat,.row,.ins-card{
+    transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .2s ease,background-color .2s ease,color .2s ease}
+  .btn-group>button{position:relative}
+  nav.tabs{overscroll-behavior-x:contain}
+
+  @media (hover:hover) and (pointer:fine){
+    .card:hover{box-shadow:var(--shadow-card-h)}
+    .stat:hover,.ins-card:hover{transform:translateY(-3px);border-color:var(--bord-2);box-shadow:var(--shadow-hover)}
+    .row:hover{transform:translateY(-2px);border-color:var(--bord-2);box-shadow:inset 2px 0 0 var(--accent),var(--shadow-hover)}
+    .ins-card .row:hover{transform:none;box-shadow:none}
+    .model:hover,label.q-opt:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+    .model.sel:hover,label.q-opt.sel:hover{box-shadow:inset 3px 0 0 var(--accent),var(--shadow-hover)}
+    input:not([type=checkbox]):not([type=radio]):not(:disabled):not(:focus):hover,
+    select:not(:disabled):not(:focus):hover{transform:translateY(-1px);box-shadow:0 8px 16px -10px rgba(0,0,0,.30)}
+    input:not([type=checkbox]):not([type=radio]):focus,select:focus{transform:translateY(-1px)}
+    .btn-ghost:not(:disabled):hover,.btn-danger:not(:disabled):hover,.btn-primary:not(:disabled):hover,
+    .del:hover,.add-btn:hover,.row-hint button:hover{transform:translateY(-1px);box-shadow:var(--shadow-btn)}
+    .btn-group>button:hover{z-index:1}
+    tbody tr:hover>td:first-child{box-shadow:inset 2px 0 0 var(--accent)}
+  }
+
+  /* Appui (souris et doigt) : le bouton s'enfonce légèrement */
+  button:not(:disabled):active,.model:active,label.q-opt:active{transform:scale(.98);transition-duration:.08s}
+  nav.tabs button:active{transform:none}
+  nav.steps button:active{transform:scale(.96)}
+
+  /* Écrans tactiles (iPad, téléphone) : la case touchée se soulève avec son ombre,
+     comme au survol de la souris. La classe .appui est posée par le script d'interface. */
+  .card.appui{box-shadow:var(--shadow-card-h)}
+  .stat.appui,.ins-card.appui{transform:translateY(-3px);border-color:var(--bord-2);box-shadow:var(--shadow-hover)}
+  .row.appui{transform:translateY(-2px);border-color:var(--bord-2);box-shadow:inset 2px 0 0 var(--accent),var(--shadow-hover)}
+  .ins-card .row.appui{transform:none;box-shadow:none}
+  .model.appui,label.q-opt.appui{transform:translateY(-2px);border-color:var(--bord-2);box-shadow:var(--shadow-hover)}
+  .model.sel.appui,label.q-opt.sel.appui{box-shadow:inset 3px 0 0 var(--accent),var(--shadow-hover)}
+  input.appui,select.appui{transform:translateY(-1px);box-shadow:0 8px 16px -10px rgba(0,0,0,.30)}
+  .btn-ghost.appui,.btn-danger.appui,.btn-primary.appui,.del.appui,.add-btn.appui,.row-hint button.appui{transform:translateY(-1px);box-shadow:var(--shadow-btn)}
+  .btn-group>button.appui{z-index:1}
+
+  /* Écrans tactiles : un liseré rouge apparaît sous le doigt */
+  @media (hover:none),(pointer:coarse){
+    .btn-ghost:not(:disabled):active,.btn-danger:not(:disabled):active,.del:active,.model:active,label.q-opt:active{border-color:var(--txt);box-shadow:inset 2px 0 0 var(--accent)}
+    .btn-primary:not(:disabled):active{background:var(--accent-h)}
+    .add-btn:active{border-style:solid;border-color:var(--accent);color:var(--accent)}
+    nav.tabs button:active,nav.steps button:active{color:var(--txt)}
+  }
+
+  /* =================== IMPRESSION =================== */
+  @media print{
+    .sidebar,.appbar,nav.tabs,header.topbar,.add-btn,.del{display:none!important}
+    .workspace{margin:0;padding:0} main{padding:0;max-width:none}
+    body{background:#fff} .card{box-shadow:none;break-inside:avoid}
+  }
+  /* « Réduire les animations » activé sur l'appareil : plus aucun déplacement,
+     mais l'ombre et les couleurs changent toujours, en fondu */
+  @media (prefers-reduced-motion: reduce){
+    @keyframes fade{from{opacity:0}to{opacity:1}}
+    *:hover,*:active,*:focus,.appui{transform:none!important}
+  }
+
+  /* =================================================================
+     BUDGET ESSENTIEL — ajustements pour un public à revenu modeste ou à l'AI
+     Couleur d'accent apaisante (vert-bleu), textes plus grands,
+     taille du texte réglable, gros boutons faciles à toucher.
+     ================================================================= */
+  :root{--on-accent:#fff}
+  :root[data-theme="dark"]{--on-accent:#06201E}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--on-accent:#06201E} }
+  .btn-primary,.btn-primary:hover{color:var(--on-accent)}
+  nav.steps button.active .n{color:var(--on-accent)}
+  ::selection{background:rgba(14,110,107,.18)}
+
+  /* Taille du texte (bouton « A+ ») */
+  :root[data-fs="1"] main{zoom:1.12}
+  :root[data-fs="2"] main{zoom:1.25}
+  .fs-btn{font-weight:700;letter-spacing:0}
+
+  /* Cibles plus grandes au toucher */
+  @media (hover:none),(pointer:coarse){ input,select{min-height:48px} .del{width:48px;height:48px} button{min-height:44px} }
+
+  /* Icônes des étapes */
+  nav.steps button[data-step="2"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h12v20l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 7h6M9 11h6M9 15h4'/%3E%3C/svg%3E")}
+  nav.steps button[data-step="3"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='1'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+  nav.steps button[data-step="4"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6M9 15l2 2 4-4'/%3E%3C/svg%3E")}
+  nav.steps button[data-step="5"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E")}
+  nav.steps button[data-step="6"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M14.8 9.2l3.6-3.6M5.6 18.4l3.6-3.6'/%3E%3C/svg%3E")}
+
+  /* Lignes de saisie propres à cette app */
+  .row.rev{grid-template-columns:1.6fr 1.4fr 1fr 1fr .7fr 110px}
+  .row.chg{grid-template-columns:1.4fr 1.5fr 1fr 1fr .7fr 110px}
+  .row.quo{grid-template-columns:2fr 1fr 1.1fr 110px}
+  .row.det{grid-template-columns:1.5fr 1.3fr 1fr 1fr auto 60px}
+  .row .opt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+  .row .opt label{margin:0}
+  .row .opt input[type=number]{max-width:180px}
+  @media(max-width:1180px){.row.rev,.row.chg{grid-template-columns:1fr 1fr 1fr}.row.det{grid-template-columns:1fr 1fr 1fr}}
+  @media(max-width:720px){.row.rev,.row.chg,.row.quo,.row.det{grid-template-columns:1fr 1fr}}
+  .row .delcell{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+
+  /* Ajout rapide */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .chips button{border:1px solid var(--bord-2);background:var(--card);font-weight:500;font-size:14px;padding:8px 13px}
+  .chips button:hover{border-color:var(--accent);color:var(--accent)}
+  .chips-lbl{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 8px}
+
+  /* Message principal */
+  .hero{border:1px solid var(--bord);border-left:4px solid var(--accent);background:var(--surface);padding:20px 22px;margin:4px 0 8px}
+  .hero.ok{border-left-color:var(--vert)} .hero.tight{border-left-color:var(--warn-bd)} .hero.ko{border-left-color:var(--rouge)}
+  .hero .big{font-size:30px;font-weight:300;letter-spacing:-.015em;line-height:1.2;font-variant-numeric:tabular-nums}
+  .hero p{margin:8px 0 0;font-size:15.5px}
+  .hero ol{margin:10px 0 0;padding-left:22px} .hero li{margin:4px 0}
+  .linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:inherit;min-height:0}
+
+  /* Aides à vérifier */
+  .aide{border:1px solid var(--bord);background:var(--surface);padding:18px 20px;margin-bottom:12px}
+  .aide h3{font-size:17px;margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .aide p{margin:6px 0;font-size:14.5px}
+  .aide .ou{font-size:13.5px;color:var(--muted)}
+  .seg{display:inline-flex;flex-wrap:wrap;margin-top:10px}
+  .seg button{border:1px solid var(--bord-2);background:var(--card);font-weight:500;padding:8px 14px;font-size:14px}
+  .seg button+button{margin-left:-1px}
+  .seg button.on{background:var(--txt);border-color:var(--txt);color:var(--card);font-weight:600}
+  details.more{margin-top:18px} details.more summary{cursor:pointer;font-weight:600;padding:8px 0}
+
+  /* Carnet du mois */
+  .check{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bord)}
+  .check:last-child{border-bottom:0}
+  .check input[type=checkbox]{width:22px;height:22px;flex:none}
+  .check .t{flex:1;min-width:0}
+  .check .m{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+  .check.done .t{color:var(--muted);text-decoration:line-through}
+  .check input[type=number]{width:130px;min-height:38px;padding:6px 9px}
+  .addline{display:grid;grid-template-columns:150px 140px 1fr auto;gap:10px;align-items:end}
+  @media(max-width:720px){.addline{grid-template-columns:1fr 1fr}.addline .full{grid-column:1/-1}}
+  .month-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .month-nav b{font-size:18px;min-width:150px;text-align:center}
+
+  /* Contacts */
+  .contact{padding:14px 0;border-top:1px solid var(--bord)}
+  .contact:first-of-type{border-top:0}
+  .contact h3{font-size:16px;margin:0 0 4px}
+  .contact p{margin:2px 0;font-size:14.5px}
+  .tel{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+
+  .welcome h2::before{background:var(--vert)}
+  .welcome ol{padding-left:22px;margin:8px 0 14px} .welcome li{margin:5px 0}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+
+  @media print{ .no-print,.chips,.seg,.actions{display:none!important} :root[data-fs] main{zoom:1} }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ============ NAVIGATION PRINCIPALE (barre latérale / barre du bas sur mobile) ============ -->
+  <aside class="sidebar" aria-label="Navigation principale">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15 16 7.5 25 15"/><path d="M9.5 13.5v11h13v-11"/></g><circle cx="16" cy="19.2" r="2.4" fill="#fff"/></svg></span>
+      <span class="brand-txt"><span class="brand-name">Budget Essentiel</span><span class="brand-sub">Petit revenu · AI · Suisse</span></span>
+    </div>
+    <div class="side-label">Pas à pas</div>
+    <nav class="steps" id="steps"></nav>
+    <div class="side-foot">
+      <div class="privacy">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <div><b>Gardé sur cet appareil</b>Rien n'est envoyé sur internet. Personne d'autre ne voit vos chiffres. Pensez à « Exporter » de temps en temps pour garder une copie.</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <div class="appbar">
+      <header class="topbar">
+        <div class="brand brand-m">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15 16 7.5 25 15"/><path d="M9.5 13.5v11h13v-11"/></g><circle cx="16" cy="19.2" r="2.4" fill="#fff"/></svg></span>
+          <span class="brand-txt"><span class="brand-name">Budget Essentiel</span></span>
+        </div>
+        <div class="page-head">
+          <div class="eyebrow" id="pageStep">Étape 1</div>
+          <h1><span class="t-long" id="pageTitleLong">Mon argent</span><span class="t-short" id="pageTitleShort">Argent</span></h1>
+        </div>
+        <span class="save-state" title="Vos saisies sont gardées dans ce navigateur, sur cet appareil."><span class="dot"></span><span>Enregistré sur cet appareil</span></span>
+        <div class="head-actions">
+          <button class="btn-ghost btn-sm btn-icon fs-btn" onclick="toggleFontSize()" title="Agrandir le texte" aria-label="Changer la taille du texte" id="fsBtn">A+</button>
+          <div class="btn-group">
+            <button class="btn-ghost btn-sm" onclick="window.print()" title="Imprimer cette page (par ex. pour un rendez-vous)" aria-label="Imprimer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg><span class="btn-lbl">Imprimer</span></button>
+            <button class="btn-ghost btn-sm" onclick="exportData()" title="Enregistrer une copie de vos données dans un fichier" aria-label="Exporter"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg><span class="btn-lbl">Exporter</span></button>
+            <button class="btn-ghost btn-sm" onclick="document.getElementById('importFile').click()" title="Reprendre une copie enregistrée" aria-label="Importer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg><span class="btn-lbl">Importer</span></button>
+          </div>
+          <button class="btn-danger btn-sm" onclick="resetAll()" title="Tout effacer" aria-label="Tout effacer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span class="btn-lbl">Tout effacer</span></button>
+          <button class="btn-ghost btn-sm btn-icon" onclick="toggleTheme()" title="Mode clair / sombre" aria-label="Basculer entre le mode clair et le mode sombre"><svg class="ic i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <button class="btn-primary btn-sm install-btn" onclick="installApp()" title="Installer l'application sur cet appareil" aria-label="Installer l'application"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="btn-lbl">Installer</span></button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+      </header>
+      <nav class="tabs" id="tabs" aria-label="Pages de l'étape"></nav>
+    </div>
+
+<main>
+  <!-- ============ MA SITUATION ============ -->
+  <section class="tab-page" data-tab="situation">
+    <div class="card welcome" id="welcome">
+      <h2>Bienvenue</h2>
+      <p>Cette application vous aide à <b>voir clair dans votre argent</b> quand le revenu est petit, irrégulier, ou vient de l'AI. Elle ne juge pas : elle vous montre ce qui reste pour vivre, ce qu'il faut payer en premier, et les <b>aides auxquelles vous avez peut-être droit</b>.</p>
+      <ol>
+        <li>Répondez à quelques questions sur votre situation (ci-dessous).</li>
+        <li>Notez ce qui rentre (rente, PC, salaire…) puis vos factures.</li>
+        <li>L'étape « Mon mois » vous dit combien il vous reste par semaine.</li>
+      </ol>
+      <p class="small muted">Prenez votre temps : tout est enregistré automatiquement sur cet appareil. Vous pouvez vous arrêter et revenir plus tard. Vous pouvez aussi remplir l'application avec une personne de confiance ou un·e assistant·e social·e.</p>
+      <div class="actions">
+        <button class="btn-primary" onclick="goTab('revenus')">Commencer par mes revenus →</button>
+        <button class="btn-ghost" onclick="loadExample()">Voir un exemple rempli</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ma situation</h2>
+      <p class="sub">Ces réponses servent à vous montrer les bonnes aides et à estimer les prestations complémentaires. Aucune n'est obligatoire.</p>
+      <div class="grid g3">
+        <div>
+          <label for="profil_menage">Je vis…</label>
+          <select id="profil_menage" onchange="calc()">
+            <option value="seul">Seul·e</option>
+            <option value="couple">En couple (marié·e ou partenariat enregistré)</option>
+            <option value="concubin">En couple, non marié·e</option>
+          </select>
+        </div>
+        <div>
+          <label for="profil_enfantsPetits">Enfants à charge de moins de 11 ans</label>
+          <input type="number" min="0" id="profil_enfantsPetits" placeholder="0" oninput="calc()">
+        </div>
+        <div>
+          <label for="profil_enfantsGrands">Enfants à charge de 11 ans et plus</label>
+          <input type="number" min="0" id="profil_enfantsGrands" placeholder="0" oninput="calc()">
+          <div class="inline-help">Jusqu'à 18 ans, ou 25 ans s'ils sont en formation.</div>
+        </div>
+      </div>
+      <hr class="hr">
+      <div class="grid g3">
+        <div>
+          <label for="profil_canton">Canton</label>
+          <select id="profil_canton" onchange="calc()"></select>
+        </div>
+        <div>
+          <label for="profil_region">Où habitez-vous ?</label>
+          <select id="profil_region" onchange="calc()">
+            <option value="1">Grande ville (Genève, Lausanne, Zurich, Berne, Bâle…)</option>
+            <option value="2">Ville moyenne ou petite ville</option>
+            <option value="3">Village, campagne</option>
+          </select>
+          <div class="inline-help">Sert au loyer maximal reconnu par les PC (« région de loyer »). La région exacte dépend de votre commune.</div>
+        </div>
+        <div>
+          <label for="profil_fortune">Économies totales (comptes, épargne) en CHF</label>
+          <input type="number" min="0" id="profil_fortune" placeholder="0" oninput="calc()">
+          <div class="inline-help">Tous vos comptes ensemble, moins vos dettes. Sert à l'estimation des PC.</div>
+        </div>
+      </div>
+      <hr class="hr">
+      <label class="toggle-line"><input type="checkbox" id="profil_fauteuil" onchange="calc()"> J'ai besoin d'un logement adapté à un fauteuil roulant</label>
+    </div>
+  </section>
+
+  <!-- ============ REVENUS ============ -->
+  <section class="tab-page" data-tab="revenus">
+    <div class="card">
+      <h2>Ce qui rentre chaque mois</h2>
+      <p class="sub">Notez tout l'argent que vous recevez : rente AI, prestations complémentaires, salaire, chômage, aide sociale, allocations… Indiquez le <b>jour du mois</b> où il arrive : cela permet de voir si les factures tombent avant.</p>
+      <div class="chips-lbl">Ajouter rapidement :</div>
+      <div class="chips" id="chips_revenus"></div>
+      <div id="list_revenus"></div>
+      <button class="add-btn" onclick="addRevenu('autre')">+ Ajouter un autre revenu</button>
+      <div class="info">Votre revenu <b>change d'un mois à l'autre</b> (heures variables, gain intermédiaire, chômage) ? Cochez la case et indiquez le montant du <b>mois le plus bas</b> de ces derniers mois. Votre budget sera construit sur ce montant prudent : les bons mois, le surplus ira dans votre réserve.</div>
+    </div>
+
+    <div class="card">
+      <h2>En résumé</h2>
+      <div class="grid g3">
+        <div class="stat green"><div class="lbl">Revenu sûr par mois</div><div class="val" id="o_revSur">–</div><div class="small muted">Base de votre budget</div></div>
+        <div class="stat"><div class="lbl">Revenu moyen par mois</div><div class="val" id="o_revMoy">–</div><div class="small muted">Si tout se passe comme d'habitude</div></div>
+        <div class="stat blue"><div class="lbl">Dont insaisissable</div><div class="val" id="o_revInsais">–</div><div class="small muted">Rente AI, PC, allocation pour impotent, aide sociale</div></div>
+      </div>
+      <div id="rev_notes"></div>
+    </div>
+  </section>
+
+  <!-- ============ CHARGES ============ -->
+  <section class="tab-page" data-tab="charges">
+    <div class="card">
+      <h2>Factures et charges fixes</h2>
+      <p class="sub">Tout ce qui revient régulièrement : loyer, caisse maladie, électricité, téléphone, transports, assurances, impôts… Pour une facture qui arrive tous les 3 mois ou une fois par an, choisissez la bonne fréquence : l'application calcule ce qu'il faut mettre de côté chaque mois.</p>
+      <div class="chips-lbl">Ajouter rapidement :</div>
+      <div class="chips" id="chips_charges"></div>
+      <div id="list_charges"></div>
+      <button class="add-btn" onclick="addCharge('autre')">+ Ajouter une autre charge</button>
+      <div class="info" id="charges_total">Total : CHF 0.– par mois</div>
+    </div>
+    <div class="card">
+      <h2>Ce qui est indispensable</h2>
+      <p class="sub">Les charges sont classées en trois groupes. Si l'argent ne suffit pas, c'est l'ordre dans lequel il vaut mieux payer.</p>
+      <div class="grid g3">
+        <div class="stat green"><div class="lbl">1 · Indispensable</div><div class="val" id="o_prio1">–</div><div class="small muted">Toit, santé, énergie</div></div>
+        <div class="stat blue"><div class="lbl">2 · Important</div><div class="val" id="o_prio2">–</div><div class="small muted">Transports, téléphone, assurances, impôts…</div></div>
+        <div class="stat"><div class="lbl">3 · À revoir</div><div class="val" id="o_prio3">–</div><div class="small muted">Abonnements, loisirs, autres</div></div>
+      </div>
+      <div id="charges_notes"></div>
+    </div>
+  </section>
+
+  <!-- ============ QUOTIDIEN ============ -->
+  <section class="tab-page" data-tab="quotidien">
+    <div class="card">
+      <h2>La vie de tous les jours</h2>
+      <p class="sub">Ce que vous payez au fil du mois, en carte, Twint ou cash : courses, hygiène, vêtements, sorties… Une estimation suffit. Si c'est plus simple, indiquez un montant <b>par semaine</b>.</p>
+      <div class="chips-lbl">Ajouter rapidement :</div>
+      <div class="chips" id="chips_quotidien"></div>
+      <div id="list_quotidien"></div>
+      <button class="add-btn" onclick="addQuotidien('')">+ Ajouter une dépense</button>
+      <div class="info" id="quotidien_total">Total : CHF 0.– par mois</div>
+      <p class="small muted">Astuce : retirer chaque semaine le montant « courses + hygiène » en cash, ou le garder sur une carte séparée, aide beaucoup à ne pas dépasser.</p>
+    </div>
+  </section>
+
+  <!-- ============ BILAN ============ -->
+  <section class="tab-page" data-tab="bilan">
+    <div class="card">
+      <h2>Mon budget du mois</h2>
+      <div class="grid g4">
+        <div class="stat green"><div class="lbl">Ce qui rentre (sûr)</div><div class="val" id="b_rev">–</div></div>
+        <div class="stat"><div class="lbl">Factures &amp; charges</div><div class="val" id="b_chg">–</div></div>
+        <div class="stat"><div class="lbl">Dettes &amp; réserve</div><div class="val" id="b_det">–</div></div>
+        <div class="stat blue"><div class="lbl">Reste pour vivre</div><div class="val" id="b_reste">–</div></div>
+      </div>
+      <div id="b_hero" aria-live="polite"></div>
+      <div id="b_bar"></div>
+    </div>
+    <div class="card">
+      <h2>Points d'attention</h2>
+      <div id="b_points"></div>
+    </div>
+    <div class="card">
+      <h2>Si l'argent ne suffit pas : quoi payer en premier ?</h2>
+      <p class="sub">Ne pas payer certaines factures a des conséquences beaucoup plus graves que d'autres. Voici l'ordre conseillé par les services de conseil en dettes.</p>
+      <div id="b_ordre"></div>
+    </div>
+  </section>
+
+  <!-- ============ CALENDRIER ============ -->
+  <section class="tab-page" data-tab="calendrier">
+    <div class="card">
+      <h2>Le mois jour par jour</h2>
+      <p class="sub">Les rentes AI et les PC arrivent en général vers le <b>20 du mois</b>, alors que le loyer et la caisse maladie partent souvent le 1er. Ce graphique montre si votre compte risque de passer dans le rouge avant l'arrivée de l'argent.</p>
+      <div id="cal_hero"></div>
+      <div class="chart-wrap" id="cal_chart"></div>
+      <div class="grid g3" style="margin-top:16px">
+        <div>
+          <label for="profil_soldeCompte">Combien avez-vous en ce moment sur votre compte ? (CHF)</label>
+          <input type="number" id="profil_soldeCompte" placeholder="0" oninput="calc()">
+          <div class="inline-help">Facultatif : pour comparer avec ce qu'il faut avoir.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Les mouvements du mois</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>Jour</th><th>Quoi</th><th class="num">Montant</th><th class="num">Sur le compte</th></tr></thead><tbody id="cal_rows"></tbody></table></div>
+      <p class="small muted">Les dépenses du quotidien sont réparties chaque jour. Les jours qui ne sont pas indiqués sont comptés au 1er du mois (le cas le plus prudent). Vous pouvez changer les jours dans « Mes revenus » et « Factures ».</p>
+    </div>
+  </section>
+
+  <!-- ============ CARNET DU MOIS ============ -->
+  <section class="tab-page" data-tab="suivi">
+    <div class="card">
+      <div class="month-nav">
+        <button class="btn-ghost btn-sm" onclick="changerMois(-1)" aria-label="Mois précédent">←</button>
+        <b id="s_mois"></b>
+        <button class="btn-ghost btn-sm" onclick="changerMois(1)" aria-label="Mois suivant">→</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Mes dépenses du quotidien</h2>
+      <p class="sub">Notez vos achats au fur et à mesure (ou une fois par semaine avec vos tickets). L'application vous dit combien il vous reste par jour.</p>
+      <div class="grid g3" id="s_stats"></div>
+      <div class="progress" aria-hidden="true"><div id="s_prog" style="width:0"></div></div>
+      <div id="s_msg" aria-live="polite"></div>
+      <hr class="hr">
+      <div class="addline">
+        <div><label for="s_date">Date</label><input type="date" id="s_date"></div>
+        <div><label for="s_montant">Montant (CHF)</label><input type="number" id="s_montant" placeholder="0" onkeydown="if(event.key==='Enter')ajouterDepense()"></div>
+        <div class="full"><label for="s_note">Quoi ?</label><input id="s_note" placeholder="Ex. Courses Migros, pharmacie…" onkeydown="if(event.key==='Enter')ajouterDepense()"></div>
+        <div class="full"><button class="btn-primary" onclick="ajouterDepense()" style="width:100%;min-height:42px">Ajouter</button></div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:16px"><table><tbody id="s_depenses"></tbody></table></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>Argent reçu</h2>
+        <p class="sub">Cochez quand l'argent est arrivé. Pour un revenu variable, notez le montant réel.</p>
+        <div id="s_recus"></div>
+      </div>
+      <div class="card">
+        <h2>Factures payées</h2>
+        <p class="sub">Cochez chaque facture une fois payée.</p>
+        <div id="s_payes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AIDES ============ -->
+  <section class="tab-page" data-tab="aides">
+    <div class="card">
+      <h2>Les aides auxquelles vous avez peut-être droit</h2>
+      <p class="sub">En Suisse, beaucoup de personnes ne demandent pas les aides auxquelles elles ont droit. <b>Demander une aide n'est pas une faveur : c'est un droit.</b> Cette liste est adaptée à ce que vous avez rempli. Pour chaque ligne, indiquez où vous en êtes.</p>
+      <div class="grid g3" id="a_stats"></div>
+      <div id="a_list" style="margin-top:20px"></div>
+      <details class="more"><summary>Autres aides (moins probables selon vos réponses)</summary><div id="a_autres" style="margin-top:12px"></div></details>
+    </div>
+  </section>
+
+  <!-- ============ PC ============ -->
+  <section class="tab-page" data-tab="pc">
+    <div class="card">
+      <h2>Estimer les prestations complémentaires (PC)</h2>
+      <p class="sub">Les PC complètent une rente AI (ou AVS) quand elle ne suffit pas pour vivre. Ce calcul simplifié vous donne un ordre de grandeur : <b>seule la demande officielle donne le montant exact</b>. Même si le résultat est faible ou nul, une demande peut valoir la peine (frais de maladie remboursés, subside de caisse maladie).</p>
+      <div id="pc_cond"></div>
+      <div class="grid g3">
+        <div>
+          <label for="pc_loyer">Loyer mensuel, charges comprises (CHF)</label>
+          <input type="number" id="pc_loyer" oninput="calc()">
+          <div class="inline-help" id="pc_loyerHelp"></div>
+        </div>
+        <div>
+          <label for="pc_lamal">Primes de caisse maladie du ménage / mois (CHF)</label>
+          <input type="number" id="pc_lamal" oninput="calc()">
+          <div class="inline-help">Le montant total de la prime, avant subside. Les PC comptent la prime moyenne du canton (ou votre prime si elle est plus basse).</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Résultat estimé</h2>
+      <div id="pc_res"></div>
+      <div class="tbl-wrap"><table><tbody id="pc_detail"></tbody></table></div>
+      <p class="small muted" style="margin-top:14px">Montants légaux <span class="annee-legale"></span> (loi fédérale sur les PC, art. 10 et 11). Calcul simplifié : certains cas (homes, couples séparés, enfants sans rente pour enfant, revenus hypothétiques, dessaisissement de fortune) ne sont pas pris en compte. Où déposer la demande : caisse de compensation ou office PC de votre canton (pour Vaud, Genève et d'autres cantons, un office cantonal s'en occupe).</p>
+    </div>
+  </section>
+
+  <!-- ============ DETTES ============ -->
+  <section class="tab-page" data-tab="dettes">
+    <div class="card">
+      <h2>Mes dettes et factures en retard</h2>
+      <p class="sub">Notez tout ce que vous devez : loyers ou primes en retard, impôts, factures, crédits, achats par acomptes, argent emprunté à un proche… Voir l'ensemble est souvent un soulagement, et c'est la première chose que demandera un service de conseil.</p>
+      <div id="list_dettes"></div>
+      <button class="add-btn" onclick="addDette()">+ Ajouter une dette</button>
+    </div>
+    <div class="card">
+      <h2>Vue d'ensemble</h2>
+      <div class="grid g3" id="d_stats"></div>
+      <div id="d_notes"></div>
+    </div>
+    <div class="card">
+      <h2>Ce qu'on ne peut pas vous prendre</h2>
+      <p class="sub">En cas de poursuite ou de saisie, l'office des poursuites doit vous laisser le <b>minimum vital</b>. Et certains revenus ne peuvent pas être saisis du tout.</p>
+      <div id="d_minvital"></div>
+    </div>
+  </section>
+
+  <!-- ============ RÉSERVE ============ -->
+  <section class="tab-page" data-tab="reserve">
+    <div class="card">
+      <h2>Une petite réserve pour les imprévus</h2>
+      <p class="sub">Une machine à laver qui lâche, des lunettes, une facture de dentiste… Une réserve, même petite, évite de devoir s'endetter. Commencer avec CHF 10 ou 20 par mois, c'est déjà bien.</p>
+      <div class="grid g3">
+        <div><label for="reserve_objectif">Objectif (CHF)</label><input type="number" id="reserve_objectif" oninput="calc()"><div class="inline-help" id="reserve_objHelp"></div></div>
+        <div><label for="reserve_actuel">Déjà de côté (CHF)</label><input type="number" id="reserve_actuel" placeholder="0" oninput="calc()"></div>
+        <div><label for="reserve_mensuel">Je mets de côté chaque mois (CHF)</label><input type="number" id="reserve_mensuel" placeholder="0" oninput="calc()"></div>
+      </div>
+      <div id="reserve_out"></div>
+    </div>
+    <div class="card">
+      <h2>Les grosses factures qui tombent d'un coup</h2>
+      <p class="sub">Factures trimestrielles ou annuelles : mettez chaque mois une petite somme de côté (sur un 2<sup>e</sup> compte ou dans une enveloppe). Le jour où la facture arrive, l'argent est là.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Facture</th><th>Fréquence</th><th class="num">Montant</th><th class="num">À mettre de côté / mois</th></tr></thead><tbody id="gf_rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACTS ============ -->
+  <section class="tab-page" data-tab="contacts">
+    <div class="card">
+      <h2>Besoin de parler tout de suite ?</h2>
+      <div class="contact"><h3>La Main Tendue</h3><p class="tel"><a href="tel:143">143</a></p><p>Écoute anonyme et gratuite, 24 h sur 24, quand tout devient trop lourd.</p></div>
+      <div class="contact"><h3>Urgence médicale</h3><p class="tel"><a href="tel:144">144</a></p></div>
+    </div>
+    <div class="card">
+      <h2>Conseil gratuit pour le budget et les dettes</h2>
+      <div class="contact"><h3>Dettes Conseils Suisse</h3><p>Liste des services de conseil en dettes reconnus, par canton.</p><p><a href="https://www.dettes.ch" target="_blank" rel="noopener">dettes.ch</a></p></div>
+      <div class="contact"><h3>Caritas</h3><p>Conseil social et en dettes, CarteCulture, épiceries Caritas à petits prix.</p><p><a href="https://www.caritas.ch" target="_blank" rel="noopener">caritas.ch</a></p></div>
+      <div class="contact"><h3>Centres sociaux protestants (CSP)</h3><p>Conseil budget, dettes et juridique, ouvert à toutes et tous (Vaud, Genève, Neuchâtel, Berne-Jura).</p><p><a href="https://csp.ch" target="_blank" rel="noopener">csp.ch</a></p></div>
+      <div class="contact"><h3>Service social de votre commune</h3><p>Pour l'aide sociale, les aides d'urgence et l'orientation vers les bons services.</p></div>
+    </div>
+    <div class="card">
+      <h2>Handicap, AI et PC</h2>
+      <div class="contact"><h3>Pro Infirmis</h3><p>Conseil social gratuit pour les personnes avec un handicap et leurs proches : budget, AI, PC, logement, aide financière ponctuelle.</p><p><a href="https://www.proinfirmis.ch" target="_blank" rel="noopener">proinfirmis.ch</a></p></div>
+      <div class="contact"><h3>Procap</h3><p>Conseil juridique en assurances sociales (pour les membres).</p><p><a href="https://www.procap.ch" target="_blank" rel="noopener">procap.ch</a></p></div>
+      <div class="contact"><h3>Inclusion Handicap</h3><p>Conseil juridique sur l'AI et les assurances sociales.</p><p><a href="https://www.inclusion-handicap.ch" target="_blank" rel="noopener">inclusion-handicap.ch</a></p></div>
+      <div class="contact"><h3>Centre d'information AVS/AI</h3><p>Mémentos officiels clairs sur la rente AI, les PC, l'allocation pour impotent, et les adresses des offices AI et caisses de compensation.</p><p><a href="https://www.ahv-iv.ch/fr" target="_blank" rel="noopener">ahv-iv.ch</a></p></div>
+    </div>
+    <div class="card">
+      <h2>À savoir pour éviter les mauvaises surprises</h2>
+      <div class="warn"><b>Obligation d'annoncer.</b> Tout changement doit être annoncé rapidement à l'office AI et à l'office des PC : nouveau travail ou salaire qui change, loyer, déménagement, mariage ou séparation, héritage, économies qui augmentent, séjour à l'étranger, amélioration de la santé. Sans annonce, il faudra peut-être rembourser.</div>
+      <div class="info"><b>Délais pour contester.</b> Une décision de l'AI ou des PC peut être contestée, en général dans les <b>30 jours</b>. Notez la date de réception de chaque lettre et gardez toutes les décisions dans un classeur. Pro Infirmis, Procap ou Inclusion Handicap peuvent vous aider.</div>
+      <div class="info"><b>Méfiez-vous</b> des petits crédits, du leasing, des achats « payez plus tard » et des offres de rachat de dettes : ils coûtent cher et aggravent souvent la situation. Un service de conseil en dettes est gratuit.</div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="foot-inner">
+    <p>Budget Essentiel est un outil d'aide personnelle. Les montants légaux (PC, minimum vital, allocation pour impotent) sont ceux de <span class="annee-legale"></span> et les calculs sont simplifiés : ils ne remplacent ni une décision officielle ni un conseil social ou juridique.</p>
+    <p>Vos données restent dans ce navigateur, sur cet appareil. Rien n'est envoyé sur internet.</p>
+  </div>
+</footer>
+  </div>
+</div>
+<script>
+/* =================== MONTANTS LÉGAUX =================== */
+// Tous les montants légaux sont ici, pour les mettre à jour en un seul endroit chaque année.
+const LEGAL={
+  annee:2026,
+  pc:{
+    // LPC art. 10, état au 1.1.2026 (CHF par an)
+    besoinsSeul:20670, besoinsCouple:31005,
+    enfantGrand:10815,          // dès 11 ans : montant entier pour les 2 premiers, 2/3 pour les 2 suivants, 1/3 ensuite
+    enfantPetit:7590,           // moins de 11 ans : chaque enfant suivant 1/6 de moins, le montant du 5e vaut pour les suivants
+    // Loyer maximal annuel selon la région (1 = grands centres, 2 = villes, 3 = campagne) et le nombre de personnes (1 à 4+)
+    loyer:{1:[18900,22320,24780,27060], 2:[18300,21720,23760,25920], 3:[16680,20160,22200,24000]},
+    fauteuil:6900,              // supplément si un logement adapté au fauteuil roulant est nécessaire
+    // LPC art. 9a et 11 (réforme 2021)
+    franchiseFortune:{seul:30000, couple:50000, enfant:15000},
+    partFortuneAI:15,           // 1/15 de la fortune (au-delà de la franchise) compté comme revenu pour les bénéficiaires AI
+    seuilFortune:{seul:100000, couple:200000, enfant:50000}, // au-delà : pas de droit aux PC
+    franchiseGain:{seul:1000, famille:1500}, partGain:2/3,   // revenu d'activité : 2/3 comptés après la franchise
+    heritiersSeuil:40000        // restitution par les héritiers sur la part de succession dépassant ce montant
+  },
+  api:{faible:504, moyenne:1260, grave:2016},   // allocation pour impotent AI à domicile, CHF/mois (20/50/80 % de la rente max)
+  rente:{min:1260, max:2520},                    // rente AI entière, CHF/mois
+  minVital:{seul:1200, mono:1350, couple:1700, enfantPetit:400, enfantGrand:600} // minimum vital LP (lignes directrices), base mensuelle — varie un peu selon les cantons
+};
+
+/* =================== DÉFINITIONS =================== */
+const FREQ={mensuel:12, hebdomadaire:52, trimestriel:4, semestriel:2, annuel:1};
+const FREQ_LABEL={mensuel:"Par mois", hebdomadaire:"Par semaine", trimestriel:"Tous les 3 mois", semestriel:"Tous les 6 mois", annuel:"Une fois par an"};
+
+// Types de revenus. insais = ne peut pas être saisi (LP art. 92) ; pc = comment les PC le comptent
+const REV={
+  rente_ai:    {l:"Rente AI",                               jour:20, insais:true,  pc:'full', chip:"Rente AI"},
+  pc:          {l:"Prestations complémentaires (PC)",       jour:20, insais:true,  pc:'none', chip:"PC"},
+  api:         {l:"Allocation pour impotent",               jour:20, insais:true,  pc:'none', chip:"Allocation pour impotent"},
+  rente_lpp:   {l:"Rente d'invalidité caisse de pension (LPP)", jour:1, insais:false, pc:'full', chip:"Rente LPP"},
+  rente_enfant:{l:"Rente AI pour enfant",                   jour:20, insais:true,  pc:'full', chip:"Rente pour enfant"},
+  assistance:  {l:"Contribution d'assistance AI",           jour:20, insais:true,  pc:'none'},
+  salaire:     {l:"Salaire / petit travail",                jour:25, insais:false, pc:'gain', chip:"Salaire"},
+  chomage:     {l:"Indemnités de chômage",                  jour:5,  insais:false, pc:'full', chip:"Chômage"},
+  aide_sociale:{l:"Aide sociale",                           jour:1,  insais:true,  pc:'none', chip:"Aide sociale"},
+  alloc_fam:   {l:"Allocations familiales",                 jour:25, insais:false, pc:'full', chip:"Allocations familiales"},
+  pension:     {l:"Pension alimentaire reçue",              jour:1,  insais:false, pc:'full', chip:"Pension alimentaire"},
+  autre:       {l:"Autre revenu",                           jour:1,  insais:false, pc:'full'}
+};
+const REV_AI=['rente_ai','api','rente_enfant','assistance'];
+
+// Catégories de charges. prio : 1 indispensable, 2 important, 3 à revoir
+const CAT={
+  logement: {l:"Loyer et charges",               prio:1, jour:1, chip:"Loyer"},
+  lamal:    {l:"Caisse maladie (LAMal)",          prio:1, jour:1, chip:"Caisse maladie"},
+  energie:  {l:"Électricité, chauffage",          prio:1, jour:1, freq:'trimestriel', chip:"Électricité"},
+  sante:    {l:"Santé (franchise, médicaments…)", prio:1, jour:1, freq:'annuel', chip:"Frais médicaux"},
+  transport:{l:"Transports",                      prio:2, jour:1, chip:"Abonnement transports"},
+  telecom:  {l:"Téléphone, internet",             prio:2, jour:1, chip:"Téléphone"},
+  assurance:{l:"Assurance ménage, RC",            prio:2, jour:1, freq:'annuel', chip:"Assurance ménage/RC"},
+  impots:   {l:"Impôts",                          prio:2, jour:1, chip:"Impôts"},
+  serafe:   {l:"Redevance radio-TV (Serafe)",     prio:2, jour:1, freq:'annuel', chip:"Serafe"},
+  enfants:  {l:"Enfants (crèche, école, cantine)",prio:2, jour:1, chip:"Enfants"},
+  abonnement:{l:"Abonnements, streaming, loisirs",prio:3, jour:1, chip:"Abonnements"},
+  autre:    {l:"Autre",                            prio:3, jour:1}
+};
+const PRIO_LBL={1:"Indispensable",2:"Important",3:"À revoir"};
+const PRIO_PILL={1:"green",2:"blue",3:"orange"};
+
+const QUOTI_CHIPS=["Courses (nourriture)","Hygiène et ménage","Vêtements","Coiffeur","Sorties et loisirs","Animaux","Cadeaux","Imprévus du quotidien"];
+
+const DETTE_TYPES={
+  loyer:    {l:"Loyer en retard",            prio:1, pourquoi:"Risque de perdre le logement (résiliation pour retard)."},
+  lamal:    {l:"Caisse maladie en retard",   prio:1, pourquoi:"Poursuites et, dans certains cantons, soins limités aux urgences."},
+  energie:  {l:"Électricité / chauffage",    prio:1, pourquoi:"Risque de coupure."},
+  amende:   {l:"Amende",                     prio:1, pourquoi:"Une amende non payée peut être transformée en jours de prison : demandez un plan de paiement ou un travail d'intérêt général."},
+  impots:   {l:"Impôts",                     prio:2, pourquoi:"Demandez un plan de paiement ou une remise à l'administration fiscale."},
+  facture:  {l:"Facture (médecin, dentiste…)",prio:2, pourquoi:"Proposez un petit montant chaque mois, par écrit."},
+  credit:   {l:"Petit crédit / leasing",     prio:3, pourquoi:"Ne prenez jamais un nouveau crédit pour en rembourser un autre."},
+  acompte:  {l:"Achat par acomptes / « payer plus tard »", prio:3, pourquoi:"Frais de retard élevés : arrêtez d'en ajouter."},
+  proche:   {l:"Argent prêté par un proche", prio:3, pourquoi:"Parlez-en ouvertement et convenez d'un montant réaliste."},
+  autre:    {l:"Autre",                      prio:3, pourquoi:""}
+};
+
+const CANTONS={AG:"Argovie",AI:"Appenzell Rh.-Int.",AR:"Appenzell Rh.-Ext.",BE:"Berne",BL:"Bâle-Campagne",BS:"Bâle-Ville",FR:"Fribourg",GE:"Genève",GL:"Glaris",GR:"Grisons",JU:"Jura",LU:"Lucerne",NE:"Neuchâtel",NW:"Nidwald",OW:"Obwald",SG:"Saint-Gall",SH:"Schaffhouse",SO:"Soleure",SZ:"Schwytz",TG:"Thurgovie",TI:"Tessin",UR:"Uri",VD:"Vaud",VS:"Valais",ZG:"Zoug",ZH:"Zurich"};
+
+/* =================== ÉTAT =================== */
+const LS_KEY='budget_essentiel_v1';
+let state=blankState();
+function blankState(){
+  return {v:1,
+    profil:{menage:'seul',enfantsPetits:'',enfantsGrands:'',canton:'',region:'1',fortune:'',fauteuil:false,soldeCompte:''},
+    revenus:[], charges:[], quotidien:[], dettes:[],
+    reserve:{objectif:'',actuel:'',mensuel:''},
+    pc:{loyer:'',lamal:''},
+    aides:{},      // { cléAide: 'ok' | 'todo' | 'no' }
+    suivi:{}       // { 'AAAA-MM': {dep:[{id,date,montant,note}], recu:{id:montant|true}, paye:{id:true}} }
+  };
+}
+const FIELDS={profil:['menage','enfantsPetits','enfantsGrands','canton','region','fortune','fauteuil','soldeCompte'],
+  reserve:['objectif','actuel','mensuel'], pc:['loyer','lamal']};
+function normalizeState(s){
+  const b=blankState(); s=Object.assign(b,s||{});
+  Object.keys(FIELDS).forEach(k=>{ s[k]=Object.assign(blankState()[k], s[k]||{}); });
+  ['revenus','charges','quotidien','dettes'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[]; s[k].forEach(it=>{ if(!it.id) it.id=uid(); }); });
+  if(!s.aides||typeof s.aides!=='object') s.aides={};
+  if(!s.suivi||typeof s.suivi!=='object'||Array.isArray(s.suivi)) s.suivi={};
+  for(const k in s.suivi){ const r=s.suivi[k]; if(!r||typeof r!=='object'){ delete s.suivi[k]; continue; }
+    r.dep=Array.isArray(r.dep)?r.dep:[]; r.recu=r.recu||{}; r.paye=r.paye||{}; }
+  return s;
+}
+
+/* =================== OUTILS =================== */
+const CHF=n=>"CHF "+(Math.round(n)).toLocaleString('fr-CH').replace(/[\s  ]/g,"'")+".–";
+const CHF0=n=>CHF(Math.max(0,n));
+const num=v=>{ const n=parseFloat(v); return isNaN(n)?0:n; };
+const uid=()=>Math.random().toString(36).slice(2,10);
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function setText(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+function setHTML(id,v){ const e=document.getElementById(id); if(e) e.innerHTML=v; }
+function monthlyOf(it){ return num(it.amount)*FREQ[it.freq||'mensuel']/12; }
+function freqOptions(val,keys){ return (keys||Object.keys(FREQ)).map(k=>`<option value="${k}" ${k===val?'selected':''}>${FREQ_LABEL[k]}</option>`).join(''); }
+function jourOptions(val){ let h=`<option value="">—</option>`; for(let d=1;d<=31;d++) h+=`<option value="${d}" ${String(d)===String(val)?'selected':''}>${d}</option>`; return h; }
+function moisCle(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function moisLabel(k){ const [y,m]=k.split('-').map(Number); const s=new Date(y,m-1,1).toLocaleDateString('fr-CH',{month:'long',year:'numeric'}); return s.charAt(0).toUpperCase()+s.slice(1); }
+function joursDansMois(k){ const [y,m]=k.split('-').map(Number); return new Date(y,m,0).getDate(); }
+function has(type){ return state.revenus.some(r=>r.type===type && num(r.amount)>0); }
+function nbEnfants(){ return num(state.profil.enfantsPetits)+num(state.profil.enfantsGrands); }
+// Montant « sûr » d'un revenu : le mois le plus bas s'il varie
+function surOf(r){ const m=monthlyOf(r); if(!r.variable) return m; const min=r.min===''||r.min==null?null:num(r.min); return min==null?m:min*FREQ[r.freq||'mensuel']/12; }
+
+/* =================== NAVIGATION =================== */
+const STEPS=[[1,"Mon argent","Argent"],[2,"Mes dépenses","Dépenses"],[3,"Mon mois","Mon mois"],
+  [4,"Mes droits","Droits"],[5,"Dettes & réserve","Dettes"],[6,"Aide & contacts","Aide"]];
+const TABS=[["situation","Ma situation",1],["revenus","Mes revenus",1],
+  ["charges","Factures & charges",2],["quotidien","Vie quotidienne",2],
+  ["bilan","Mon budget",3],["calendrier","Jour par jour",3],["suivi","Carnet du mois",3],
+  ["aides","Aides à vérifier",4],["pc","Estimation PC",4],
+  ["dettes","Mes dettes",5],["reserve","Réserve & grosses factures",5],
+  ["contacts","Où trouver de l'aide",6]];
+const lastTab={};
+function buildTabs(){
+  const stepsNav=document.getElementById('steps'); let i=0;
+  STEPS.forEach(([n,lbl,court])=>{
+    const tabs=TABS.filter(t=>t[2]===n); if(!tabs.length) return;
+    lastTab[n]=tabs[0][0]; i++;
+    const b=document.createElement('button');
+    b.innerHTML=`<span class="n">${i}</span><span class="long">${lbl}</span><span class="short">${court}</span>`; b.dataset.step=n;
+    b.onclick=()=>goTab(lastTab[n]);
+    stepsNav.appendChild(b);
+  });
+  const nav=document.getElementById('tabs');
+  TABS.forEach(([id,lbl,step])=>{
+    const b=document.createElement('button');
+    b.textContent=lbl; b.dataset.tab=id; b.dataset.step=step;
+    b.onclick=()=>goTab(id);
+    nav.appendChild(b);
+  });
+}
+function goTab(id,noScroll){
+  const step=(TABS.find(t=>t[0]===id)||TABS[0])[2];
+  lastTab[step]=id;
+  document.querySelectorAll('nav.steps button').forEach(x=>{
+    const on=+x.dataset.step===step; x.classList.toggle('active',on);
+    if(on) x.setAttribute('aria-current','step'); else x.removeAttribute('aria-current');
+  });
+  const nav=document.getElementById('tabs');
+  nav.classList.toggle('hidden',TABS.filter(t=>t[2]===step).length<2);
+  nav.querySelectorAll('button').forEach(x=>{ x.hidden=+x.dataset.step!==step; x.classList.toggle('active',x.dataset.tab===id); });
+  const actif=nav.querySelector('button.active');
+  if(actif && nav.scrollWidth>nav.clientWidth) nav.scrollLeft=Math.max(0,actif.offsetLeft-nav.clientWidth/2+actif.offsetWidth/2);
+  document.querySelectorAll('.tab-page').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));
+  if(!noScroll) window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* =================== REVENUS =================== */
+function buildChips(){
+  setHTML('chips_revenus',Object.entries(REV).filter(([k,d])=>d.chip).map(([k,d])=>`<button onclick="addRevenu('${k}')">+ ${d.chip}</button>`).join(''));
+  setHTML('chips_charges',Object.entries(CAT).filter(([k,d])=>d.chip).map(([k,d])=>`<button onclick="addCharge('${k}')">+ ${d.chip}</button>`).join(''));
+  setHTML('chips_quotidien',QUOTI_CHIPS.map((l,i)=>`<button onclick="addQuotidien(${i})">+ ${l}</button>`).join(''));
+}
+function addRevenu(type){
+  state.revenus.push({id:uid(),type,label:'',amount:'',freq:'mensuel',jour:'',variable:type==='salaire'||type==='chomage',min:''});
+  renderRevenus(); calc(); focusLast('list_revenus');
+}
+function focusLast(listId){ const l=document.getElementById(listId); const r=l&&l.lastElementChild; const i=r&&r.querySelector('input[type=number]'); if(i) i.focus(); }
+function renderRevenus(){
+  const list=document.getElementById('list_revenus');
+  list.innerHTML=state.revenus.map((r,i)=>{
+    const d=REV[r.type]||REV.autre;
+    return `<div class="row rev">
+      <div><label>Type</label><select onchange="updRev(${i},'type',this.value,true)" aria-label="Type de revenu">${Object.entries(REV).map(([k,x])=>`<option value="${k}" ${k===r.type?'selected':''}>${x.l}</option>`).join('')}</select></div>
+      <div><label>Précision (facultatif)</label><input value="${esc(r.label)}" oninput="updRev(${i},'label',this.value)" placeholder="Ex. employeur, caisse…" aria-label="Précision"></div>
+      <div><label>Montant (CHF)</label><input type="number" min="0" value="${esc(r.amount)}" oninput="updRev(${i},'amount',this.value)" aria-label="Montant ${esc(d.l)}"></div>
+      <div><label>Fréquence</label><select onchange="updRev(${i},'freq',this.value)" aria-label="Fréquence">${freqOptions(r.freq,['mensuel','hebdomadaire','trimestriel','annuel'])}</select></div>
+      <div><label>Arrive le</label><select onchange="updRev(${i},'jour',this.value)" aria-label="Jour d'arrivée" title="Jour du mois">${jourOptions(r.jour)}</select></div>
+      <div class="delcell"><button class="del" onclick="delRev(${i})" title="Supprimer" aria-label="Supprimer ce revenu">✕</button><div class="badge-freq" id="rb_${i}">${CHF(monthlyOf(r))}/mois</div></div>
+      <div class="opt">
+        <label class="toggle-line"><input type="checkbox" ${r.variable?'checked':''} onchange="updRev(${i},'variable',this.checked,true)"> Le montant change d'un mois à l'autre</label>
+        ${r.variable?`<span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="rmin_${i}" style="margin:0">Mois le plus bas (CHF)</label><input type="number" min="0" id="rmin_${i}" value="${esc(r.min)}" oninput="updRev(${i},'min',this.value)"></span>`:''}
+        ${d.insais?`<span class="pill green" title="Ce revenu ne peut pas être saisi par l'office des poursuites">Insaisissable</span>`:''}
+      </div>
+    </div>`;}).join('') || `<p class="muted">Aucun revenu pour l'instant. Utilisez les boutons ci-dessus.</p>`;
+}
+function updRev(i,f,v,rerender){
+  const r=state.revenus[i]; r[f]=v;
+  if(f==='type' && !r.jour) {} // le jour par défaut dépend du type
+  if(rerender) renderRevenus();
+  else if(f==='amount'||f==='freq') setText('rb_'+i,CHF(monthlyOf(r))+'/mois');
+  calc();
+}
+function delRev(i){ state.revenus.splice(i,1); renderRevenus(); calc(); }
+function jourRev(r){ return num(r.jour)||(REV[r.type]||REV.autre).jour; }
+
+/* =================== CHARGES =================== */
+function addCharge(cat){
+  const d=CAT[cat]||CAT.autre;
+  state.charges.push({id:uid(),cat,label:cat==='autre'?'':d.chip||'',amount:'',freq:d.freq||'mensuel',jour:''});
+  renderCharges(); calc(); focusLast('list_charges');
+}
+function chargeHint(c){
+  const f=c.freq||'mensuel';
+  if(FREQ[f]<12 && num(c.amount)>0) return `Facture ${FREQ_LABEL[f].toLowerCase()} de ${CHF(num(c.amount))} : mettez <b>${CHF(monthlyOf(c))}</b> de côté chaque mois pour l'avoir le jour venu.`;
+  if(c.cat==='lamal' && has('pc')) return `Avec des PC, la prime de caisse maladie est en principe payée directement à la caisse par l'office des PC (jusqu'à la prime moyenne du canton). Ne notez ici que ce qui reste à votre charge.`;
+  if(c.cat==='serafe' && has('pc')) return `Avec des PC, vous pouvez être exonéré·e de la redevance Serafe : écrivez à Serafe en joignant votre décision PC.`;
+  return '';
+}
+function renderCharges(){
+  const list=document.getElementById('list_charges');
+  list.innerHTML=state.charges.map((c,i)=>{
+    const d=CAT[c.cat]||CAT.autre;
+    return `<div class="row chg">
+      <div><label>Catégorie</label><select onchange="updChg(${i},'cat',this.value,true)" aria-label="Catégorie">${Object.entries(CAT).map(([k,x])=>`<option value="${k}" ${k===c.cat?'selected':''}>${x.l}</option>`).join('')}</select></div>
+      <div><label>Nom</label><input value="${esc(c.label)}" oninput="updChg(${i},'label',this.value)" placeholder="Ex. Swisscom, CFF…" aria-label="Nom de la charge"></div>
+      <div><label>Montant (CHF)</label><input type="number" min="0" value="${esc(c.amount)}" oninput="updChg(${i},'amount',this.value)" aria-label="Montant"></div>
+      <div><label>Fréquence</label><select onchange="updChg(${i},'freq',this.value,true)" aria-label="Fréquence">${freqOptions(c.freq)}</select></div>
+      <div><label>Payé le</label><select onchange="updChg(${i},'jour',this.value)" aria-label="Jour de paiement" title="Jour du mois">${jourOptions(c.jour)}</select></div>
+      <div class="delcell"><button class="del" onclick="delChg(${i})" title="Supprimer" aria-label="Supprimer cette charge">✕</button><div class="badge-freq" id="cb_${i}">${CHF(monthlyOf(c))}/mois</div></div>
+      <div class="opt"><span class="pill ${PRIO_PILL[d.prio]}">${d.prio} · ${PRIO_LBL[d.prio]}</span></div>
+      <div class="row-hint" id="ch_${i}">${chargeHint(c)}</div>
+    </div>`;}).join('') || `<p class="muted">Aucune charge pour l'instant. Commencez par le loyer et la caisse maladie.</p>`;
+}
+function updChg(i,f,v,rerender){
+  const c=state.charges[i]; c[f]=v;
+  if(rerender) renderCharges();
+  else { setText('cb_'+i,CHF(monthlyOf(c))+'/mois'); setHTML('ch_'+i,chargeHint(c)); }
+  calc();
+}
+function delChg(i){ state.charges.splice(i,1); renderCharges(); calc(); }
+
+/* =================== QUOTIDIEN =================== */
+function addQuotidien(i){
+  state.quotidien.push({id:uid(),label:i===''?'':QUOTI_CHIPS[i],amount:'',freq:'mensuel'});
+  renderQuotidien(); calc(); focusLast('list_quotidien');
+}
+function renderQuotidien(){
+  const list=document.getElementById('list_quotidien');
+  list.innerHTML=state.quotidien.map((q,i)=>`<div class="row quo">
+      <div><label>Dépense</label><input value="${esc(q.label)}" oninput="updQuo(${i},'label',this.value)" placeholder="Ex. Courses" aria-label="Nom de la dépense"></div>
+      <div><label>Montant (CHF)</label><input type="number" min="0" value="${esc(q.amount)}" oninput="updQuo(${i},'amount',this.value)" aria-label="Montant"></div>
+      <div><label>Fréquence</label><select onchange="updQuo(${i},'freq',this.value)" aria-label="Fréquence">${freqOptions(q.freq,['hebdomadaire','mensuel','annuel'])}</select></div>
+      <div class="delcell"><button class="del" onclick="delQuo(${i})" title="Supprimer" aria-label="Supprimer cette dépense">✕</button><div class="badge-freq" id="qb_${i}">${CHF(monthlyOf(q))}/mois</div></div>
+    </div>`).join('') || `<p class="muted">Rien pour l'instant. Commencez par les courses.</p>`;
+}
+function updQuo(i,f,v){ const q=state.quotidien[i]; q[f]=v; setText('qb_'+i,CHF(monthlyOf(q))+'/mois'); calc(); }
+function delQuo(i){ state.quotidien.splice(i,1); renderQuotidien(); calc(); }
+
+/* =================== DETTES =================== */
+function addDette(){ state.dettes.push({id:uid(),nom:'',type:'facture',restant:'',mensualite:'',poursuite:false}); renderDettes(); calc(); }
+function renderDettes(){
+  const list=document.getElementById('list_dettes');
+  list.innerHTML=state.dettes.map((d,i)=>{
+    const t=DETTE_TYPES[d.type]||DETTE_TYPES.autre;
+    return `<div class="row det">
+      <div><label>À qui ?</label><input value="${esc(d.nom)}" oninput="updDet(${i},'nom',this.value)" placeholder="Ex. Gérance, caisse maladie…" aria-label="Créancier"></div>
+      <div><label>Type</label><select onchange="updDet(${i},'type',this.value,true)" aria-label="Type de dette">${Object.entries(DETTE_TYPES).map(([k,x])=>`<option value="${k}" ${k===d.type?'selected':''}>${x.l}</option>`).join('')}</select></div>
+      <div><label>Montant dû (CHF)</label><input type="number" min="0" value="${esc(d.restant)}" oninput="updDet(${i},'restant',this.value)" aria-label="Montant dû"></div>
+      <div><label>Je rembourse / mois</label><input type="number" min="0" value="${esc(d.mensualite)}" oninput="updDet(${i},'mensualite',this.value)" aria-label="Remboursement mensuel"></div>
+      <div><label>&nbsp;</label><label class="toggle-line" style="min-height:42px"><input type="checkbox" ${d.poursuite?'checked':''} onchange="updDet(${i},'poursuite',this.checked)"> Poursuite</label></div>
+      <div class="delcell"><button class="del" onclick="delDet(${i})" title="Supprimer" aria-label="Supprimer cette dette">✕</button></div>
+      <div class="opt"><span class="pill ${PRIO_PILL[t.prio]}">${t.prio===1?'Prioritaire':t.prio===2?'Important':'Peut attendre'}</span><span class="small muted">${t.pourquoi}</span></div>
+    </div>`;}).join('') || `<p class="muted">Aucune dette notée. Si vous n'en avez pas, tant mieux !</p>`;
+}
+function updDet(i,f,v,rerender){ state.dettes[i][f]=v; if(rerender) renderDettes(); calc(); }
+function delDet(i){ state.dettes.splice(i,1); renderDettes(); calc(); }
+
+/* =================== CALCULS =================== */
+let CTX=null;
+function compute(){
+  const S=state, C={};
+  C.revSur=S.revenus.reduce((s,r)=>s+surOf(r),0);
+  C.revMoy=S.revenus.reduce((s,r)=>s+monthlyOf(r),0);
+  C.revInsais=S.revenus.filter(r=>(REV[r.type]||REV.autre).insais).reduce((s,r)=>s+monthlyOf(r),0);
+  C.chg=S.charges.reduce((s,c)=>s+monthlyOf(c),0);
+  C.prio={1:0,2:0,3:0}; S.charges.forEach(c=>{ C.prio[(CAT[c.cat]||CAT.autre).prio]+=monthlyOf(c); });
+  C.provisions=S.charges.filter(c=>FREQ[c.freq||'mensuel']<12).reduce((s,c)=>s+monthlyOf(c),0);
+  C.dettesMois=S.dettes.reduce((s,d)=>s+num(d.mensualite),0);
+  C.dettesTotal=S.dettes.reduce((s,d)=>s+num(d.restant),0);
+  C.reserveMois=num(S.reserve.mensuel);
+  C.reste=C.revSur-C.chg-C.dettesMois-C.reserveMois;
+  C.quoti=S.quotidien.reduce((s,q)=>s+monthlyOf(q),0);
+  C.solde=C.reste-C.quoti;
+  C.loyerMois=S.charges.filter(c=>c.cat==='logement').reduce((s,c)=>s+monthlyOf(c),0);
+  C.lamalMois=S.charges.filter(c=>c.cat==='lamal').reduce((s,c)=>s+monthlyOf(c),0);
+  C.hasAI=REV_AI.some(has); C.hasPC=has('pc'); C.hasAPI=has('api');
+  C.enfants=nbEnfants();
+  C.pc=computePC(C);
+  C.cal=computeCalendrier(C);
+  C.minVital=computeMinVital(C);
+  return C;
+}
+
+/* ----- Prestations complémentaires (estimation simplifiée) ----- */
+function computePC(C){
+  const L=LEGAL.pc, P=state.profil, couple=P.menage==='couple';
+  const ng=Math.max(0,Math.floor(num(P.enfantsGrands))), np=Math.max(0,Math.floor(num(P.enfantsPetits)));
+  const kids=ng+np, famille=couple||kids>0;
+  let besoins=couple?L.besoinsCouple:L.besoinsSeul;
+  for(let i=0;i<ng;i++) besoins+=L.enfantGrand*(i<2?1:i<4?2/3:1/3);
+  let v=L.enfantPetit; for(let i=0;i<np;i++){ besoins+=v; if(i<4) v=v*5/6; }
+  const personnes=(couple?2:1)+kids, reg=LEGAL.pc.loyer[P.region]||LEGAL.pc.loyer[1];
+  const loyerMax=reg[Math.min(personnes,4)-1]+(P.fauteuil?L.fauteuil:0);
+  const loyerSaisi=state.pc.loyer!==''?num(state.pc.loyer):C.loyerMois;
+  const loyerAn=loyerSaisi*12, loyerReconnu=Math.min(loyerAn,loyerMax);
+  const lamalAn=(state.pc.lamal!==''?num(state.pc.lamal):C.lamalMois)*12;
+  // Revenus pris en compte
+  let revFull=0, gain=0;
+  state.revenus.forEach(r=>{ const d=REV[r.type]||REV.autre, an=monthlyOf(r)*12;
+    if(d.pc==='full') revFull+=an; else if(d.pc==='gain') gain+=an; });
+  const franchiseGain=famille?L.franchiseGain.famille:L.franchiseGain.seul;
+  const gainCompte=Math.max(0,gain-franchiseGain)*L.partGain;
+  const fortune=num(P.fortune);
+  const franchiseF=(couple?L.franchiseFortune.couple:L.franchiseFortune.seul)+L.franchiseFortune.enfant*kids;
+  const partF=Math.max(0,fortune-franchiseF)/L.partFortuneAI;
+  const seuil=(couple?L.seuilFortune.couple:L.seuilFortune.seul)+L.seuilFortune.enfant*kids;
+  const depenses=besoins+loyerReconnu+lamalAn, revenus=revFull+gainCompte+partF;
+  let pcAn=depenses-revenus, garantie=false;
+  const tropFortune=fortune>seuil;
+  if(tropFortune) pcAn=0;
+  else if(pcAn>0 && pcAn<lamalAn){ pcAn=lamalAn; garantie=true; }
+  pcAn=Math.max(0,pcAn);
+  const verseAn=Math.max(0,pcAn-lamalAn); // la part « prime » va directement à la caisse maladie
+  return {besoins,loyerMax,loyerAn,loyerReconnu,lamalAn,revFull,gain,franchiseGain,gainCompte,fortune,franchiseF,partF,seuil,tropFortune,
+    depenses,revenus,pcAn,garantie,verseMois:verseAn/12,pcMois:pcAn/12,personnes,loyerDepasse:loyerAn>loyerMax,concubin:P.menage==='concubin'};
+}
+
+/* ----- Calendrier du mois ----- */
+function computeCalendrier(C){
+  const cle=moisCle(new Date()), nb=joursDansMois(cle), ev=[];
+  // Jour où le plus gros revenu arrive : on y place l'épargne et les remboursements
+  const gros=state.revenus.filter(r=>FREQ[r.freq||'mensuel']===12).sort((a,b)=>surOf(b)-surOf(a))[0];
+  const jourPrincipal=gros?Math.min(jourRev(gros),nb):1;
+  state.revenus.forEach(r=>{
+    const d=REV[r.type]||REV.autre, nom=r.label?`${d.l} (${r.label})`:d.l, f=r.freq||'mensuel';
+    if(f==='hebdomadaire'){ const m=r.variable&&r.min!==''?num(r.min):num(r.amount); for(let j=Math.min(jourRev(r),7);j<=nb;j+=7) ev.push({j,nom,m}); }
+    else if(f==='mensuel') ev.push({j:Math.min(jourRev(r),nb),nom,m:surOf(r)});
+    else ev.push({j:Math.min(jourRev(r),nb),nom:nom+' (part mensuelle)',m:surOf(r)});
+  });
+  state.charges.forEach(c=>{
+    const d=CAT[c.cat]||CAT.autre, nom=c.label||d.l, f=c.freq||'mensuel', j=Math.min(num(c.jour)||d.jour||1,nb);
+    if(f==='mensuel') ev.push({j,nom,m:-monthlyOf(c)});
+    else if(f==='hebdomadaire'){ for(let k=j>7?1:j;k<=nb;k+=7) ev.push({j:k,nom,m:-num(c.amount)}); }
+    else ev.push({j:jourPrincipal,nom:`Mise de côté : ${nom}`,m:-monthlyOf(c)});
+  });
+  if(C.dettesMois>0) ev.push({j:jourPrincipal,nom:'Remboursements de dettes',m:-C.dettesMois});
+  if(C.reserveMois>0) ev.push({j:jourPrincipal,nom:'Réserve pour imprévus',m:-C.reserveMois});
+  ev.sort((a,b)=>a.j-b.j||b.m-a.m);
+  const parJour=C.quoti/nb;
+  let solde=0, min=0, jMin=1; const pts=[], rows=[];
+  for(let j=1;j<=nb;j++){
+    ev.filter(e=>e.j===j).forEach(e=>{ solde+=e.m; rows.push({j,nom:e.nom,m:e.m,solde}); if(solde<min){min=solde;jMin=j;} });
+    solde-=parJour; if(solde<min){min=solde;jMin=j;}
+    pts.push({j,v:solde});
+  }
+  return {cle,nb,pts,rows,min,jMin,besoin:Math.max(0,-min),fin:solde,parJour,jourPrincipal};
+}
+
+/* ----- Minimum vital (poursuites) ----- */
+function computeMinVital(C){
+  const M=LEGAL.minVital, P=state.profil, couple=P.menage==='couple';
+  const np=num(P.enfantsPetits), ng=num(P.enfantsGrands);
+  const base=couple?M.couple:(np+ng>0?M.mono:M.seul);
+  const total=base+np*M.enfantPetit+ng*M.enfantGrand+C.loyerMois+C.lamalMois;
+  const saisissables=C.revMoy-C.revInsais;
+  const quotite=Math.max(0,Math.min(saisissables,C.revMoy-total));
+  return {base,total,saisissables,quotite};
+}
+
+/* =================== AFFICHAGE =================== */
+function calc(){
+  pull();
+  const C=CTX=compute();
+  // Revenus
+  setText('o_revSur',CHF(C.revSur)); setText('o_revMoy',CHF(C.revMoy)); setText('o_revInsais',CHF(C.revInsais));
+  let rn='';
+  const variablesSansMin=state.revenus.filter(r=>r.variable&&(r.min===''||r.min==null)&&num(r.amount)>0);
+  if(variablesSansMin.length) rn+=`<div class="warn">Pour ${variablesSansMin.map(r=>`« ${esc((REV[r.type]||REV.autre).l)} »`).join(', ')}, indiquez le montant du mois le plus bas : c'est plus prudent.</div>`;
+  if(C.revMoy>C.revSur+1) rn+=`<div class="info">Les bons mois, vous recevez en moyenne <b>${CHF(C.revMoy-C.revSur)}</b> de plus que le revenu sûr. Mettez ce surplus dans votre réserve : il servira les mois plus difficiles.</div>`;
+  if(has('rente_ai')&&!C.hasPC) rn+=`<div class="info">Vous touchez une rente AI mais pas de prestations complémentaires. Vérifiez si vous y avez droit : <button class="linkbtn" onclick="goTab('pc')">estimer mes PC</button>.</div>`;
+  setHTML('rev_notes',rn);
+  // Charges
+  setHTML('charges_total',`Total : <b>${CHF(C.chg)}</b> par mois${C.provisions>0?`, dont <b>${CHF(C.provisions)}</b> à mettre de côté pour les factures non mensuelles`:''}.`);
+  setText('o_prio1',CHF(C.prio[1])); setText('o_prio2',CHF(C.prio[2])); setText('o_prio3',CHF(C.prio[3]));
+  setHTML('charges_notes', C.revSur>0&&C.loyerMois>C.revSur/3 ? `<div class="warn">Votre loyer représente <b>${Math.round(C.loyerMois/C.revSur*100)} %</b> de votre revenu sûr (on conseille souvent un tiers au maximum). Les PC, une aide au logement cantonale ou un logement subventionné peuvent aider : voir <button class="linkbtn" onclick="goTab('aides')">Mes droits</button>.</div>`:'');
+  setHTML('quotidien_total',`Total : <b>${CHF(C.quoti)}</b> par mois, soit environ <b>${CHF(C.quoti*12/52)}</b> par semaine.`);
+  renderBilan(C); renderCalendrier(C); renderSuivi(C); renderAides(C); renderPC(C); renderDettesOut(C); renderReserve(C);
+  document.getElementById('welcome').hidden = state.revenus.length>0 || state.charges.length>0;
+  save();
+}
+
+function renderBilan(C){
+  setText('b_rev',CHF(C.revSur)); setText('b_chg',CHF(C.chg)); setText('b_det',CHF(C.dettesMois+C.reserveMois));
+  setText('b_reste',CHF(C.reste));
+  const sem=C.reste*12/52, jour=C.reste*12/365;
+  let h='';
+  if(!state.revenus.length){
+    h=`<div class="hero"><p>Commencez par noter <button class="linkbtn" onclick="goTab('revenus')">vos revenus</button> puis <button class="linkbtn" onclick="goTab('charges')">vos factures</button>. Votre budget s'affichera ici.</p></div>`;
+  } else if(C.reste<0){
+    h=`<div class="hero ko"><div class="big">Il manque ${CHF(-C.reste)} par mois</div>
+      <p>Vos factures et charges dépassent ce qui rentre, avant même les courses. Ce n'est pas un échec personnel : c'est un signal pour demander de l'aide, et il existe des solutions.</p>
+      <ol><li><b>Vérifiez vos droits</b> : <button class="linkbtn" onclick="goTab('aides')">aides à vérifier</button> (PC, subside de caisse maladie, aide au logement…).</li>
+      <li><b>Prenez rendez-vous</b> avec un service gratuit (service social, Caritas, Pro Infirmis, CSP) : <button class="linkbtn" onclick="goTab('contacts')">adresses</button>. Imprimez cette page pour l'apporter.</li>
+      <li><b>Dettes</b> : demandez par écrit à réduire les remboursements à un montant possible.</li></ol></div>`;
+  } else {
+    const cls=C.solde<0?'tight':(C.solde<C.reste*0.05?'tight':'ok');
+    h=`<div class="hero ${cls}"><div class="big">${CHF(sem)} par semaine</div>
+      <p>Après les factures, il vous reste <b>${CHF(C.reste)}</b> par mois pour vivre, soit environ <b>${CHF(jour)} par jour</b>.</p>`;
+    if(!state.quotidien.length) h+=`<p>Indiquez vos dépenses de la <button class="linkbtn" onclick="goTab('quotidien')">vie quotidienne</button> pour savoir si cela suffit.</p>`;
+    else if(C.solde<0) h+=`<p>Vos dépenses du quotidien prévues (${CHF(C.quoti)}) dépassent ce montant de <b>${CHF(-C.solde)}</b>. Regardez les charges « À revoir » et les <button class="linkbtn" onclick="goTab('aides')">aides à vérifier</button>.</p>`;
+    else h+=`<p>Vos dépenses du quotidien prévues (${CHF(C.quoti)}) passent. Il reste <b>${CHF(C.solde)}</b> non attribués${C.reserveMois>0?'':' : une partie pourrait aller dans une petite réserve'}.</p>`;
+    h+=`</div>`;
+  }
+  setHTML('b_hero',h);
+  // Barre de répartition
+  const tot=Math.max(C.revSur,C.chg+C.dettesMois+C.reserveMois+C.quoti,1);
+  const segs=[[C.prio[1],'#2E7D5B','Indispensable'],[C.prio[2],'#3D4A57','Important'],[C.prio[3],'#C2873A','À revoir'],
+    [C.dettesMois,'#8F6339','Dettes'],[C.reserveMois,'#6BA888','Réserve'],[C.quoti,'#7C8E9C','Quotidien'],[Math.max(0,C.solde),'#D9D9D6','Libre']].filter(s=>s[0]>0.5);
+  setHTML('b_bar', state.revenus.length? `<div class="bar-wrap"><div class="bar-track gap">${segs.map(s=>`<div class="bar-seg" style="width:${s[0]/tot*100}%;background:${s[1]}" title="${s[2]} : ${CHF(s[0])}"></div>`).join('')}</div>
+    <div class="small" style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px">${segs.map(s=>`<span><span class="swatch" style="background:${s[1]}"></span>${s[2]} ${CHF(s[0])}</span>`).join('')}</div></div>`:'');
+  // Points d'attention
+  const P=[]; const pt=(type,txt)=>P.push(`<div class="prio"><div class="ico ${type}"></div><div><p style="color:var(--txt)">${txt}</p></div></div>`);
+  const sv=state.revenus.filter(r=>r.variable&&(r.min===''||r.min==null));
+  if(sv.length) pt('todo',`Un revenu variable n'a pas de « mois le plus bas » : <button class="linkbtn" onclick="goTab('revenus')">le compléter</button>.`);
+  if(C.hasAI&&!C.hasPC) pt('todo',`Rente AI sans PC : <button class="linkbtn" onclick="goTab('pc')">estimez votre droit aux PC</button>.`);
+  if(C.provisions>0) pt('info',`Factures non mensuelles : mettez <b>${CHF(C.provisions)}</b> de côté chaque mois. <button class="linkbtn" onclick="goTab('reserve')">Voir la liste</button>.`);
+  if(C.cal.besoin>0) pt('todo',`Des factures partent avant l'arrivée de l'argent : il faut <b>${CHF(C.cal.besoin)}</b> d'avance sur le compte le 1er du mois. <button class="linkbtn" onclick="goTab('calendrier')">Voir le mois jour par jour</button>.`);
+  if(!C.reserveMois && num(state.reserve.actuel)<200) pt('info',`Pas encore de réserve : même CHF 10 par mois aide en cas d'imprévu. <button class="linkbtn" onclick="goTab('reserve')">Fixer un montant</button>.`);
+  const pours=state.dettes.filter(d=>d.poursuite).length;
+  if(pours) pt('ko',`${pours} dette${pours>1?'s':''} en poursuite : un conseil en dettes est gratuit et peut négocier pour vous. <button class="linkbtn" onclick="goTab('contacts')">Adresses</button>.`);
+  const nTodo=CTX_AIDES().filter(a=>a.pertinente && !['ok','no'].includes(state.aides[a.k])).length;
+  if(nTodo) pt('todo',`${nTodo} aide${nTodo>1?'s':''} à vérifier pour votre situation. <button class="linkbtn" onclick="goTab('aides')">Voir mes droits</button>.`);
+  if(C.hasPC && C.lamalMois>50) pt('info',`Avec des PC, la prime de caisse maladie est en principe payée directement par l'office des PC. Vérifiez si vous payez encore vous-même ${CHF(C.lamalMois)} par mois.`);
+  if(!P.length) pt('ok','Rien de particulier à signaler. Bravo pour ce suivi !');
+  setHTML('b_points',P.join(''));
+  // Ordre de paiement
+  const ordre=[
+    ['Le logement','Loyer et charges : un retard peut mener à la résiliation du bail.','logement'],
+    ['La santé','Caisse maladie, médicaments : les primes impayées mènent à des poursuites.','lamal'],
+    ['L\'énergie','Électricité et chauffage : risque de coupure.','energie'],
+    ['Manger','Les courses de base, pour vous et vos enfants.',null],
+    ['Les amendes','Une amende impayée peut être convertie en jours de prison.',null],
+    ['Impôts, transports, téléphone, assurances','Si c\'est impossible, demandez un plan de paiement par écrit avant l\'échéance.',null],
+    ['Crédits, leasings, achats par acomptes','À renégocier avec l\'aide d\'un service de conseil en dettes.',null]
+  ];
+  setHTML('b_ordre',ordre.map((o,i)=>{ const m=o[2]?state.charges.filter(c=>c.cat===o[2]).reduce((s,c)=>s+monthlyOf(c),0):0;
+    return `<div class="prio"><div class="q-num" style="width:32px;height:32px">${i+1}</div><div><h3>${o[0]}${m?` <span class="small muted">· ${CHF(m)}/mois</span>`:''}</h3><p>${o[1]}</p></div></div>`; }).join(''));
+}
+
+function renderCalendrier(C){
+  const K=C.cal;
+  let h='';
+  if(!state.revenus.length){ setHTML('cal_hero',`<div class="info">Ajoutez vos revenus et vos factures pour voir votre mois jour par jour.</div>`); setHTML('cal_chart',''); setHTML('cal_rows',''); return; }
+  if(K.besoin>0){
+    const solde=state.profil.soldeCompte;
+    h=`<div class="hero tight"><div class="big">Il faut ${CHF(K.besoin)} d'avance</div><p>Le moment le plus serré est le <b>${K.jMin}</b> du mois. Pour payer toutes les factures à temps, gardez au moins <b>${CHF(K.besoin)}</b> sur votre compte au début du mois (l'argent reçu le mois précédent).</p>
+      <p class="small">Astuce : demandez à la gérance ou à vos fournisseurs si la date de paiement peut être placée <b>après le ${K.jourPrincipal}</b>, jour où arrive votre principal revenu. Beaucoup acceptent.</p>`;
+    if(solde!=='' && solde!=null) h+= num(solde)>=K.besoin ? `<p>Avec ${CHF(num(solde))} sur votre compte, ça passe.</p>` : `<p><b>Avec ${CHF(num(solde))} sur votre compte, il manquerait ${CHF(K.besoin-num(solde))}.</b></p>`;
+    h+=`</div>`;
+  } else h=`<div class="hero ok"><div class="big">Votre compte reste positif</div><p>L'argent arrive avant les factures : pas de risque de découvert ce mois-ci, si tout se passe comme prévu.</p></div>`;
+  setHTML('cal_hero',h);
+  // Graphique
+  const W=760,H=240,ml=64,mr=14,mt=14,mb=30, vals=K.pts.map(p=>p.v).concat([0]);
+  let y0=Math.min(...vals), y1=Math.max(...vals); if(y1-y0<1){y1+=1;}
+  const pad=(y1-y0)*0.08; y0-=pad; y1+=pad;
+  const X=j=>ml+(W-ml-mr)*(j-0.5)/K.nb, Y=v=>mt+(H-mt-mb)*(1-(v-y0)/(y1-y0));
+  const ticks=[y0+pad,0,y1-pad].filter((v,i,a)=>a.findIndex(x=>Math.abs(x-v)<(y1-y0)*0.1)===i);
+  let g=ticks.map(t=>`<line class="grid-l" x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" ${Math.abs(t)<1e-6?'style="stroke:var(--txt-2);stroke-dasharray:4 3"':''}/><text class="ax" x="${ml-8}" y="${Y(t)+4}" text-anchor="end">${Math.round(t).toLocaleString('fr-CH').replace(/[\s  ]/g,"'")}</text>`).join('');
+  g+=K.pts.map(p=>`<rect x="${X(p.j)-((W-ml-mr)/K.nb)*0.38}" width="${((W-ml-mr)/K.nb)*0.76}" y="${Math.min(Y(p.v),Y(0))}" height="${Math.max(1,Math.abs(Y(p.v)-Y(0)))}" fill="${p.v<0?'var(--rouge)':'var(--vert)'}" opacity=".85"><title>Le ${p.j} : ${CHF(p.v)}</title></rect>`).join('');
+  g+=[1,5,10,15,20,25,K.nb].map(j=>`<text class="ax" x="${X(j)}" y="${H-8}" text-anchor="middle">${j}</text>`).join('');
+  setHTML('cal_chart',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Solde du compte jour par jour, le point le plus bas est le ${K.jMin} avec ${CHF(K.min)}">${g}</svg><p class="small muted" style="margin:6px 0 0">Solde du compte chaque jour du mois, en partant de 0 le 1er. En vert : positif. En rouge : il faut de l'argent d'avance.</p>`);
+  setHTML('cal_rows',K.rows.map(r=>`<tr><td>${r.j}</td><td>${esc(r.nom)}</td><td class="num ${r.m<0?'neg':'pos'}">${r.m<0?'− ':'+ '}${CHF(Math.abs(r.m))}</td><td class="num ${r.solde<0?'neg':''}">${CHF(r.solde)}</td></tr>`).join('')+
+    (K.parJour>0?`<tr><td>1–${K.nb}</td><td>Vie quotidienne (chaque jour)</td><td class="num neg">− ${CHF(K.parJour)}/jour</td><td></td></tr>`:'')+
+    `<tr class="total ${K.fin<0?'neg':'pos'}"><td></td><td>Fin du mois</td><td></td><td class="num">${CHF(K.fin)}</td></tr>`);
+}
+
+/* ----- Carnet du mois ----- */
+let suiviMois=moisCle(new Date());
+function changerMois(d){ const [y,m]=suiviMois.split('-').map(Number); suiviMois=moisCle(new Date(y,m-1+d,1)); calc(); }
+function rec(){ if(!state.suivi[suiviMois]) state.suivi[suiviMois]={dep:[],recu:{},paye:{}}; return state.suivi[suiviMois]; }
+function ajouterDepense(){
+  const m=num(document.getElementById('s_montant').value); if(m<=0){ document.getElementById('s_montant').focus(); return; }
+  const date=document.getElementById('s_date').value||new Date().toISOString().slice(0,10);
+  rec().dep.push({id:uid(),date,montant:m,note:document.getElementById('s_note').value.trim()});
+  document.getElementById('s_montant').value=''; document.getElementById('s_note').value='';
+  calc(); document.getElementById('s_montant').focus();
+}
+function delDepense(id){ const r=rec(); r.dep=r.dep.filter(d=>d.id!==id); calc(); }
+function setRecu(id,v){ const r=rec(); if(v===false||v==='') delete r.recu[id]; else r.recu[id]=v; calc(); }
+function setPaye(id,v){ const r=rec(); if(v) r.paye[id]=true; else delete r.paye[id]; calc(); }
+function renderSuivi(C){
+  setText('s_mois',moisLabel(suiviMois));
+  const R=state.suivi[suiviMois]||{dep:[],recu:{},paye:{}};
+  const dispo=Math.max(0,C.reste), budget=state.quotidien.length?Math.min(C.quoti,dispo):dispo, plafonne=state.quotidien.length&&C.quoti>dispo;
+  const depense=R.dep.reduce((s,d)=>s+num(d.montant),0), reste=budget-depense;
+  const nb=joursDansMois(suiviMois), now=new Date(), cleNow=moisCle(now);
+  const joursRest = suiviMois===cleNow ? nb-now.getDate()+1 : (suiviMois>cleNow?nb:0);
+  setHTML('s_stats',`<div class="stat"><div class="lbl">Prévu pour le mois</div><div class="val">${CHF(budget)}</div></div>
+    <div class="stat"><div class="lbl">Déjà dépensé</div><div class="val">${CHF(depense)}</div></div>
+    <div class="stat ${reste<0?'red':'green'}"><div class="lbl">${reste<0?'Dépassement':'Il reste'}</div><div class="val">${CHF(Math.abs(reste))}</div></div>`);
+  const p=budget>0?Math.min(100,depense/budget*100):0;
+  const bar=document.getElementById('s_prog'); bar.style.width=p+'%'; bar.style.background=reste<0?'var(--rouge)':'var(--txt)';
+  let msg='';
+  if(budget<=0) msg=`<div class="info">Indiquez vos dépenses de la <button class="linkbtn" onclick="goTab('quotidien')">vie quotidienne</button> pour avoir un budget à suivre.</div>`;
+  else if(joursRest>0 && reste>0) msg=`<div class="info">Il vous reste <b>${CHF(reste/joursRest)} par jour</b> pendant ${joursRest} jour${joursRest>1?'s':''}.</div>`;
+  else if(reste<0) msg=`<div class="warn">Le budget du quotidien est dépassé de ${CHF(-reste)}. Ce n'est pas grave : regardez ce qui a coûté plus que prévu et adaptez le budget du mois prochain si besoin.</div>`;
+  if(plafonne) msg+=`<div class="warn">Vous aviez prévu ${CHF(C.quoti)} pour le quotidien, mais après les factures il ne reste que ${CHF(dispo)}. Le carnet utilise ce montant réel.</div>`;
+  setHTML('s_msg',msg);
+  const dateEl=document.getElementById('s_date');
+  if(!dateEl.value || dateEl.value.slice(0,7)!==suiviMois) dateEl.value = suiviMois===cleNow ? now.toISOString().slice(0,10) : suiviMois+'-01';
+  setHTML('s_depenses',R.dep.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(d=>`<tr><td>${new Date(d.date+'T12:00').toLocaleDateString('fr-CH',{day:'numeric',month:'short'})}</td><td>${esc(d.note)||'<span class="muted">—</span>'}</td><td class="num">${CHF(d.montant)}</td><td style="width:44px"><button class="del" onclick="delDepense('${d.id}')" aria-label="Supprimer cette dépense">✕</button></td></tr>`).join('')||`<tr><td class="muted">Aucune dépense notée ce mois-ci.</td></tr>`);
+  // Argent reçu
+  const revs=state.revenus.filter(r=>num(r.amount)>0);
+  let totR=0;
+  setHTML('s_recus',revs.map(r=>{ const d=REV[r.type]||REV.autre, v=R.recu[r.id], ok=v!=null;
+    const prevu=monthlyOf(r), m=typeof v==='string'||typeof v==='number'?num(v):prevu; if(ok) totR+=m;
+    return `<div class="check ${ok?'done':''}"><input type="checkbox" id="rc_${r.id}" ${ok?'checked':''} onchange="setRecu('${r.id}',this.checked?${r.variable?`(document.getElementById('rv_${r.id}').value||true)`:'true'}:false)">
+      <label class="t" for="rc_${r.id}" style="margin:0;font-weight:500;font-size:15px">${esc(d.l)}${r.label?` <span class="muted">(${esc(r.label)})</span>`:''} <span class="small muted">· vers le ${jourRev(r)}</span></label>
+      ${r.variable?`<input type="number" id="rv_${r.id}" placeholder="${Math.round(prevu)}" value="${typeof v==='string'||typeof v==='number'?esc(v):''}" onchange="if(this.value){setRecu('${r.id}',this.value)}" aria-label="Montant reçu">`:`<span class="m">${CHF(prevu)}</span>`}</div>`; }).join('')
+    +(revs.length?`<div class="check"><span class="t"><b>Reçu jusqu'ici</b></span><span class="m">${CHF(totR)}</span></div>`:`<p class="muted">Ajoutez d'abord vos revenus.</p>`));
+  // Factures payées
+  const items=state.charges.filter(c=>num(c.amount)>0).map(c=>{ const d=CAT[c.cat]||CAT.autre, mens=(c.freq||'mensuel')==='mensuel';
+    return {id:c.id,nom:(mens?'':'Mettre de côté : ')+(c.label||d.l),m:mens?num(c.amount):monthlyOf(c),jour:num(c.jour)||d.jour}; })
+    .concat(state.dettes.filter(d=>num(d.mensualite)>0).map(d=>({id:d.id,nom:'Remboursement : '+(d.nom||(DETTE_TYPES[d.type]||DETTE_TYPES.autre).l),m:num(d.mensualite),jour:null})))
+    .concat(C.reserveMois>0?[{id:'reserve',nom:'Réserve pour imprévus',m:C.reserveMois,jour:null}]:[]);
+  items.sort((a,b)=>(a.jour||99)-(b.jour||99));
+  const resteP=items.filter(i=>!R.paye[i.id]).reduce((s,i)=>s+i.m,0);
+  setHTML('s_payes',items.map(i=>`<div class="check ${R.paye[i.id]?'done':''}"><input type="checkbox" id="pp_${i.id}" ${R.paye[i.id]?'checked':''} onchange="setPaye('${i.id}',this.checked)">
+      <label class="t" for="pp_${i.id}" style="margin:0;font-weight:500;font-size:15px">${esc(i.nom)}${i.jour?` <span class="small muted">· le ${i.jour}</span>`:''}</label><span class="m">${CHF(i.m)}</span></div>`).join('')
+    +(items.length?`<div class="check"><span class="t"><b>Reste à payer</b></span><span class="m">${CHF(resteP)}</span></div>`:`<p class="muted">Ajoutez d'abord vos factures.</p>`));
+}
+
+/* ----- Aides ----- */
+function CTX_AIDES(){
+  const C=CTX||{}, ai=C.hasAI, pc=C.hasPC, kids=nbEnfants()>0, deficit=(C.reste<0)||(C.solde<0);
+  const travaille=has('salaire'), chom=has('chomage'), sociale=has('aide_sociale');
+  const A=[
+    {k:'pc', t:"Prestations complémentaires (PC)", p:ai&&!pc,
+     d:`Si votre rente AI ne suffit pas pour vivre, les PC la complètent. Ce n'est pas l'aide sociale : c'est un droit, versé chaque mois. Les PC ne se remboursent pas de votre vivant (sauf erreur ou changement non annoncé) ; depuis 2021, les héritiers peuvent devoir en rembourser une partie si la succession dépasse ${CHF(LEGAL.pc.heritiersSeuil)}.`,
+     ou:"Caisse de compensation ou office PC de votre canton.", tab:['pc','Estimer mes PC']},
+    {k:'subside', t:"Réduction des primes de caisse maladie (subside)", p:true,
+     d:"Selon le canton, le subside est accordé automatiquement (sur la base de la taxation fiscale) ou sur demande. Avec des PC ou l'aide sociale, il est en principe automatique.",
+     ou:"Service cantonal des subsides ou caisse de compensation de votre canton."},
+    {k:'frais_maladie', t:"Remboursement des frais de maladie par les PC", p:pc,
+     d:"Franchise et quote-part (jusqu'à CHF 1'000 par an), soins dentaires simples, transports pour raisons médicales, aide à domicile… Envoyez les factures et décomptes de la caisse maladie à l'office des PC, au plus tard 15 mois après la date de la facture.",
+     ou:"Office des PC de votre canton."},
+    {k:'serafe', t:"Exonération de la redevance radio-TV (Serafe)", p:pc,
+     d:"Les personnes qui touchent des PC peuvent être exonérées de la redevance. Il faut le demander par écrit à Serafe, avec une copie de la décision PC.",
+     ou:"Serafe SA (serafe.ch)."},
+    {k:'api', t:"Allocation pour impotent (API)", p:ai&&!C.hasAPI,
+     d:`Si vous avez besoin régulièrement de l'aide d'une personne pour les gestes de tous les jours (s'habiller, se laver, manger, se déplacer…) ou d'un accompagnement pour vivre chez vous. À domicile : ${CHF(LEGAL.api.faible)}, ${CHF(LEGAL.api.moyenne)} ou ${CHF(LEGAL.api.grave)} par mois selon le degré. Elle n'est pas imposable et n'est pas comptée comme revenu pour les PC.`,
+     ou:"Office AI de votre canton."},
+    {k:'assistance', t:"Contribution d'assistance AI", p:C.hasAPI&&!has('assistance'),
+     d:"Si vous touchez une allocation pour impotent et vivez chez vous, l'AI peut financer des assistant·e·s que vous engagez vous-même.",
+     ou:"Office AI de votre canton."},
+    {k:'moyens', t:"Moyens auxiliaires", p:ai,
+     d:"Fauteuil roulant, appareils auditifs, adaptations du logement ou de la voiture, aides techniques… peuvent être pris en charge par l'AI.",
+     ou:"Office AI de votre canton."},
+    {k:'rente_enfant', t:"Rente AI pour enfant", p:has('rente_ai')&&kids&&!has('rente_enfant'),
+     d:"Si vous touchez une rente AI et avez des enfants de moins de 18 ans (25 ans en formation), une rente pour enfant s'ajoute (40 % de votre rente).",
+     ou:"Office AI ou caisse de compensation."},
+    {k:'carte_acc', t:"Carte d'accompagnement pour les transports publics", p:ai,
+     d:"Si vous ne pouvez pas voyager seul·e en raison d'un handicap, la personne qui vous accompagne voyage gratuitement en train, bus et tram.",
+     ou:"Renseignements auprès de Pro Infirmis ou de votre commune."},
+    {k:'impots', t:"Plan de paiement ou remise d'impôts", p:true,
+     d:"Si vous ne pouvez pas payer vos impôts, demandez par écrit un plan de paiement ou une remise (annulation partielle) à l'administration fiscale. Bon à savoir : les PC et l'allocation pour impotent ne sont pas imposables.",
+     ou:"Administration fiscale de votre canton ou de votre commune."},
+    {k:'carteculture', t:"CarteCulture (Caritas)", p:true,
+     d:"Réductions sur la culture, le sport, les cours et les loisirs, et accès aux épiceries Caritas. Pour les personnes avec PC, aide sociale, subside de caisse maladie ou petit revenu.",
+     ou:"Caritas de votre région (caritas.ch)."},
+    {k:'alimentaire', t:"Épiceries à petits prix et aide alimentaire", p:deficit||pc||sociale,
+     d:"Épiceries Caritas, colis alimentaires (par ex. Cartons du Cœur), distributions de denrées… pour alléger le budget courses.",
+     ou:"Caritas, service social de votre commune."},
+    {k:'logement', t:"Aide au logement", p:deficit||(C.revSur>0&&C.loyerMois>C.revSur/3),
+     d:"Certains cantons et communes versent une aide au loyer ou proposent des logements à loyer modéré (par ex. allocation de logement à Genève, aide individuelle au logement dans certaines communes vaudoises).",
+     ou:"Service du logement de votre canton ou de votre commune."},
+    {k:'aide_sociale', t:"Aide sociale", p:deficit&&!pc&&!sociale,
+     d:"Si, malgré vos revenus et les autres aides, vous ne pouvez pas couvrir le minimum pour vivre, l'aide sociale peut compléter. Selon le canton, elle peut devoir être remboursée si votre situation s'améliore nettement.",
+     ou:"Service social de votre commune ou centre social régional."},
+    {k:'chomage', t:"Chômage et gain intermédiaire", p:(travaille||chom)&&!ai,
+     d:"Si vous perdez votre travail ou avez moins d'heures, inscrivez-vous dès le premier jour à l'ORP. Un petit travail pendant le chômage (gain intermédiaire) peut être complété par l'assurance-chômage.",
+     ou:"Office régional de placement (ORP) de votre région."},
+    {k:'alloc_fam', t:"Allocations familiales", p:kids&&!has('alloc_fam'),
+     d:"Elles existent aussi pour les personnes sans activité lucrative qui ont un petit revenu.",
+     ou:"Caisse de compensation de votre canton."},
+    {k:'pension', t:"Avance des pensions alimentaires", p:kids,
+     d:"Si la pension alimentaire n'est pas payée, le canton peut vous aider à la récupérer et, selon votre revenu, vous en avancer tout ou partie.",
+     ou:"Service cantonal de recouvrement des pensions alimentaires."},
+    {k:'conseil', t:"Conseil social gratuit et aides ponctuelles", p:true,
+     d:"Pro Infirmis, Procap, Caritas ou les CSP aident gratuitement pour le budget, les démarches et les courriers. Ils peuvent aussi demander à des fondations une aide unique pour une grosse dépense (lunettes, dentiste, appareil ménager…).",
+     ou:"Voir l'onglet « Où trouver de l'aide ».", tab:['contacts','Voir les adresses']}
+  ];
+  A.forEach(a=>a.pertinente=!!a.p);
+  return A;
+}
+function setAide(k,v){ if(state.aides[k]===v) delete state.aides[k]; else state.aides[k]=v; calc(); }
+function aideHTML(a){
+  const st=state.aides[a.k];
+  const pill=st==='ok'?`<span class="pill green">Je l'ai déjà</span>`:st==='todo'?`<span class="pill orange">À demander</span>`:st==='no'?`<span class="pill">Pas pour moi</span>`:`<span class="pill blue">À vérifier</span>`;
+  return `<div class="aide"><h3>${a.t} ${pill}</h3><p>${a.d}</p><p class="ou"><b>Où :</b> ${a.ou}${a.tab?` · <button class="linkbtn" onclick="goTab('${a.tab[0]}')">${a.tab[1]}</button>`:''}</p>
+    <div class="seg" role="group" aria-label="Où en êtes-vous ?">${[['ok',"Je l'ai déjà"],['todo','À demander'],['no','Pas pour moi']].map(([v,l])=>`<button class="${st===v?'on':''}" aria-pressed="${st===v}" onclick="setAide('${a.k}','${v}')">${l}</button>`).join('')}</div></div>`;
+}
+function renderAides(){
+  const A=CTX_AIDES(), P=A.filter(a=>a.pertinente), O=A.filter(a=>!a.pertinente);
+  const cnt=v=>P.filter(a=>v==='verif'?!state.aides[a.k]:state.aides[a.k]===v).length;
+  setHTML('a_stats',`<div class="stat blue"><div class="lbl">À vérifier</div><div class="val">${cnt('verif')}</div></div>
+    <div class="stat"><div class="lbl">À demander</div><div class="val">${cnt('todo')}</div></div>
+    <div class="stat green"><div class="lbl">Déjà obtenues</div><div class="val">${cnt('ok')}</div></div>`);
+  setHTML('a_list',P.map(aideHTML).join(''));
+  setHTML('a_autres',O.map(aideHTML).join('')||'<p class="muted">Aucune.</p>');
+}
+
+/* ----- PC ----- */
+function renderPC(C){
+  const R=C.pc, L=LEGAL.pc;
+  document.getElementById('pc_loyer').placeholder=Math.round(C.loyerMois)||'';
+  document.getElementById('pc_lamal').placeholder=Math.round(C.lamalMois)||'';
+  setHTML('pc_loyerHelp',`Maximum reconnu pour ${R.personnes} personne${R.personnes>1?'s':''} dans votre région : ${CHF(R.loyerMax/12)} par mois.${state.pc.loyer===''&&C.loyerMois?' Repris de vos factures.':''}`);
+  let cond=`<div class="edu"><b>Qui peut demander les PC ?</b> Les personnes qui ont droit à une rente AI ou AVS, à une allocation pour impotent de l'AI, ou qui touchent des indemnités journalières de l'AI depuis au moins 6 mois, et qui habitent en Suisse. Pour les personnes étrangères hors UE/AELE, un délai de résidence s'applique (en général 10 ans, 5 ans pour les réfugié·e·s).</div>`;
+  if(!C.hasAI) cond+=`<div class="info">Vous n'avez pas noté de rente AI ni d'allocation pour impotent. Sans l'une d'elles, il n'y a en principe pas de PC à l'AI : voyez plutôt les <button class="linkbtn" onclick="goTab('aides')">autres aides</button>. Vous pouvez quand même faire l'estimation, par exemple si une demande AI est en cours.</div>`;
+  if(R.concubin) cond+=`<div class="info">En couple non marié, chaque personne est calculée séparément : indiquez seulement <b>votre part</b> du loyer et vos propres revenus.</div>`;
+  setHTML('pc_cond',cond);
+  let h;
+  if(R.tropFortune) h=`<div class="hero ko"><div class="big">Pas de PC estimées</div><p>Vos économies (${CHF(R.fortune)}) dépassent le seuil de ${CHF(R.seuil)} au-delà duquel les PC ne sont pas versées.</p></div>`;
+  else if(R.pcAn<=0) h=`<div class="hero tight"><div class="big">Pas de PC estimées</div><p>D'après ce calcul simplifié, vos revenus couvrent les dépenses reconnues (il resterait ${CHF(-(R.depenses-R.revenus)/12)} par mois au-dessus). Si votre situation est limite, faites quand même la demande : seul l'office des PC peut trancher.</p></div>`;
+  else {
+    h=`<div class="hero ok"><div class="big">Environ ${CHF(R.pcMois)} par mois</div>
+      <p>Dont environ <b>${CHF(R.lamalAn/12)}</b> versés directement à votre caisse maladie pour la prime, et environ <b>${CHF(R.verseMois)}</b> versés sur votre compte.</p>
+      ${R.garantie?`<p class="small">Montant minimum garanti : les PC couvrent au moins la prime de caisse maladie.</p>`:''}
+      ${C.hasPC?(()=>{ const recu=state.revenus.filter(r=>r.type==='pc').reduce((s,r)=>s+monthlyOf(r),0); return Math.abs(recu-R.verseMois)>100?`<p>Vous avez noté recevoir <b>${CHF(recu)}</b> sur votre compte. L'écart avec l'estimation peut venir d'éléments que ce calcul ne connaît pas. Si votre situation a changé (loyer, revenu, ménage), annoncez-le : les PC seront recalculées.</p>`:`<p>C'est proche de ce que vous recevez déjà (${CHF(recu)}).</p>`; })():`<p><b>Faites la demande</b> auprès de la caisse de compensation ou de l'office PC de votre canton. Les PC sont versées au plus tôt dès le mois de la demande : ne tardez pas.</p>`}
+    </div>`;
+  }
+  setHTML('pc_res',h);
+  const row=(l,v,cls)=>`<tr class="${cls||''}"><td>${l}</td><td class="num">${v}</td></tr>`;
+  setHTML('pc_detail',
+    `<tr class="sub"><td>Dépenses reconnues (par an)</td><td class="num"></td></tr>`+
+    row('Besoins vitaux (forfait)',CHF(R.besoins))+
+    row(`Loyer${R.loyerDepasse?` <span class="small muted">(plafonné : votre loyer est de ${CHF(R.loyerAn)})</span>`:''}`,CHF(R.loyerReconnu))+
+    row('Prime de caisse maladie',CHF(R.lamalAn))+
+    row('<b>Total des dépenses</b>',`<b>${CHF(R.depenses)}</b>`)+
+    `<tr class="sub"><td>Revenus pris en compte (par an)</td><td class="num"></td></tr>`+
+    row('Rentes, allocations, chômage, pensions',CHF(R.revFull))+
+    row(`Salaire : ${CHF(R.gain)} − franchise ${CHF(R.franchiseGain)}, compté aux 2/3`,CHF(R.gainCompte))+
+    row(`Part des économies : (${CHF(R.fortune)} − franchise ${CHF(R.franchiseF)}) ÷ ${L.partFortuneAI}`,CHF(R.partF))+
+    row('<b>Total des revenus</b>',`<b>${CHF(R.revenus)}</b>`)+
+    `<tr class="total ${R.pcAn>0?'pos':''}"><td>PC estimées par an</td><td class="num">${CHF(R.pcAn)}</td></tr>`+
+    `<tr><td class="small muted" colspan="2">Ne sont pas comptés : les PC elles-mêmes, l'allocation pour impotent, la contribution d'assistance et l'aide sociale.</td></tr>`);
+}
+
+/* ----- Dettes ----- */
+function renderDettesOut(C){
+  const D=state.dettes, prio=D.filter(d=>(DETTE_TYPES[d.type]||DETTE_TYPES.autre).prio===1);
+  const sansMens=D.filter(d=>num(d.restant)>0&&!num(d.mensualite));
+  const mois=C.dettesMois>0?Math.ceil(C.dettesTotal/C.dettesMois):null;
+  setHTML('d_stats',`<div class="stat"><div class="lbl">Total dû</div><div class="val">${CHF(C.dettesTotal)}</div></div>
+    <div class="stat"><div class="lbl">Remboursé / mois</div><div class="val">${CHF(C.dettesMois)}</div></div>
+    <div class="stat ${mois?'blue':''}"><div class="lbl">Fini dans</div><div class="val">${mois?(mois>=24?`≈ ${Math.round(mois/12)} ans`:`${mois} mois`):'–'}</div></div>`);
+  let n='';
+  if(!D.length) n=`<p class="muted">Rien à afficher.</p>`;
+  if(prio.length) n+=`<div class="warn"><b>À régler en premier :</b> ${prio.map(d=>esc(d.nom||(DETTE_TYPES[d.type]).l)).join(', ')}. Ce sont les dettes dont les conséquences sont les plus lourdes (logement, santé, énergie, amendes).</div>`;
+  if(sansMens.length) n+=`<div class="info">${sansMens.length} dette${sansMens.length>1?'s':''} sans remboursement prévu. Écrivez au créancier pour proposer un petit montant réaliste chaque mois : la plupart acceptent, et cela évite souvent une poursuite.</div>`;
+  if(C.revSur>0 && C.dettesMois>C.revSur*0.15) n+=`<div class="warn">Les remboursements prennent ${Math.round(C.dettesMois/C.revSur*100)} % de votre revenu. C'est beaucoup : un service de conseil en dettes peut négocier un plan plus supportable, gratuitement.</div>`;
+  if(D.some(d=>d.poursuite)) n+=`<div class="info"><b>En cas de poursuite :</b> vous avez 10 jours après la réception du commandement de payer pour faire opposition si vous contestez la dette. Ne laissez jamais un courrier de l'office des poursuites sans réponse : demandez conseil.</div>`;
+  setHTML('d_notes',n);
+  const M=C.minVital, ML=LEGAL.minVital;
+  let h=`<div class="tbl-wrap"><table><tbody>
+    <tr><td>Montant de base (${state.profil.menage==='couple'?'couple':(nbEnfants()>0?'parent seul':'personne seule')})</td><td class="num">${CHF(M.base)}</td></tr>
+    ${num(state.profil.enfantsPetits)?`<tr><td>Enfants plus jeunes (${num(state.profil.enfantsPetits)} × ${CHF(ML.enfantPetit)})</td><td class="num">${CHF(num(state.profil.enfantsPetits)*ML.enfantPetit)}</td></tr>`:''}
+    ${num(state.profil.enfantsGrands)?`<tr><td>Enfants plus âgés (${num(state.profil.enfantsGrands)} × ${CHF(ML.enfantGrand)})</td><td class="num">${CHF(num(state.profil.enfantsGrands)*ML.enfantGrand)}</td></tr>`:''}
+    <tr><td>Loyer</td><td class="num">${CHF(C.loyerMois)}</td></tr>
+    <tr><td>Caisse maladie</td><td class="num">${CHF(C.lamalMois)}</td></tr>
+    <tr class="total"><td>Votre minimum vital estimé</td><td class="num">${CHF(M.total)}</td></tr></tbody></table></div>
+    <p class="small muted">Barème indicatif (lignes directrices des offices des poursuites ; les enfants sont comptés jusqu'à 10 ans au montant le plus bas). D'autres frais peuvent s'ajouter : frais de transport pour le travail, frais médicaux, pensions versées…</p>`;
+  h+=`<div class="info"><b>Ne peuvent jamais être saisis :</b> la rente AI (1<sup>er</sup> pilier), les prestations complémentaires, l'allocation pour impotent et l'aide sociale. ${C.revInsais>0?`Chez vous, cela représente <b>${CHF(C.revInsais)}</b> par mois.`:''}</div>`;
+  if(C.revMoy>0) h+= M.quotite>0 ? `<div class="warn">En cas de saisie, environ <b>${CHF(M.quotite)}</b> par mois pourraient être pris sur vos revenus saisissables (salaire, rente LPP, chômage…).</div>`
+                                 : `<div class="info">Vos revenus ne dépassent pas votre minimum vital : <b>rien ne devrait pouvoir être saisi</b> sur vos revenus.</div>`;
+  setHTML('d_minvital',h);
+}
+
+/* ----- Réserve ----- */
+function renderReserve(C){
+  const R=state.reserve, conseil=Math.max(500,Math.round(C.chg/100)*100);
+  document.getElementById('reserve_objectif').placeholder=conseil;
+  setText('reserve_objHelp',`Un premier objectif raisonnable : environ un mois de factures (${CHF(conseil)}).`);
+  const obj=R.objectif!==''?num(R.objectif):conseil, act=num(R.actuel), m=num(R.mensuel);
+  let h=`<div class="prog" style="height:10px;margin-top:18px"><div style="width:${obj>0?Math.min(100,act/obj*100):0}%"></div></div><p>${CHF(act)} sur ${CHF(obj)}`;
+  if(act>=obj&&obj>0) h+=` : <b>objectif atteint, bravo !</b></p>`;
+  else if(m>0) h+=` : objectif atteint dans environ <b>${Math.ceil((obj-act)/m)} mois</b>.</p>`;
+  else h+=`.</p><p class="small muted">Indiquez un petit montant mensuel, même CHF 10.</p>`;
+  h+=`<p class="small muted">Gardez la réserve sur un compte séparé, sans carte, pour ne pas y toucher par erreur. Une réserve raisonnable est en principe compatible avec les PC (franchise de ${CHF(LEGAL.pc.franchiseFortune.seul)} pour une personne seule).</p>`;
+  setHTML('reserve_out',h);
+  const G=state.charges.filter(c=>FREQ[c.freq||'mensuel']<12&&num(c.amount)>0);
+  setHTML('gf_rows',G.map(c=>`<tr><td>${esc(c.label||(CAT[c.cat]||CAT.autre).l)}</td><td>${FREQ_LABEL[c.freq]}</td><td class="num">${CHF(num(c.amount))}</td><td class="num">${CHF(monthlyOf(c))}</td></tr>`).join('')
+    +(G.length?`<tr class="total"><td colspan="3">Total à mettre de côté chaque mois</td><td class="num">${CHF(C.provisions)}</td></tr>`:`<tr><td colspan="4" class="muted">Aucune facture trimestrielle ou annuelle. Pensez à : électricité, assurance ménage, Serafe, franchise de la caisse maladie, impôts, abonnement annuel…</td></tr>`));
+}
+
+/* =================== SAUVEGARDE =================== */
+function save(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
+function pull(){
+  for(const g in FIELDS) FIELDS[g].forEach(f=>{ const e=document.getElementById(g+'_'+f); if(!e) return; state[g][f]=e.type==='checkbox'?e.checked:e.value; });
+}
+function push(){
+  for(const g in FIELDS) FIELDS[g].forEach(f=>{ const e=document.getElementById(g+'_'+f); if(!e) return; if(e.type==='checkbox') e.checked=!!state[g][f]; else e.value=state[g][f]==null?'':state[g][f]; });
+  renderRevenus(); renderCharges(); renderQuotidien(); renderDettes();
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='budget-essentiel-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function importData(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d||typeof d!=='object'||!('revenus' in d)) throw 0;
+      state=normalizeState(d); push(); calc(); alert('Vos données ont été reprises.'); }
+    catch(e){ alert("Ce fichier ne peut pas être lu. Choisissez un fichier enregistré avec « Exporter » dans Budget Essentiel."); } };
+  r.readAsText(f); ev.target.value='';
+}
+function resetAll(){
+  if(!confirm("Tout effacer ? Toutes vos saisies seront supprimées de cet appareil. Pensez à « Exporter » d'abord si vous voulez garder une copie.")) return;
+  state=blankState(); localStorage.removeItem(LS_KEY); push(); calc(); goTab('situation');
+}
+
+/* =================== EXEMPLE =================== */
+function exampleState(){
+  const s=blankState();
+  s.profil=Object.assign(s.profil,{menage:'seul',canton:'VD',region:'1',fortune:'1800'});
+  s.revenus=[
+    {id:uid(),type:'rente_ai',label:'',amount:'1610',freq:'mensuel',jour:'20',variable:false,min:''},
+    {id:uid(),type:'rente_lpp',label:'',amount:'380',freq:'mensuel',jour:'1',variable:false,min:''},
+    {id:uid(),type:'salaire',label:'atelier protégé',amount:'350',freq:'mensuel',jour:'25',variable:true,min:'180'}
+  ];
+  s.charges=[
+    {id:uid(),cat:'logement',label:'Loyer',amount:'1290',freq:'mensuel',jour:'1'},
+    {id:uid(),cat:'lamal',label:'Caisse maladie (après subside)',amount:'310',freq:'mensuel',jour:'1'},
+    {id:uid(),cat:'energie',label:'Électricité',amount:'165',freq:'trimestriel',jour:''},
+    {id:uid(),cat:'telecom',label:'Téléphone portable',amount:'29',freq:'mensuel',jour:'5'},
+    {id:uid(),cat:'transport',label:'Abonnement bus',amount:'52',freq:'mensuel',jour:'1'},
+    {id:uid(),cat:'assurance',label:'Assurance ménage & RC',amount:'190',freq:'annuel',jour:''},
+    {id:uid(),cat:'abonnement',label:'Streaming',amount:'13',freq:'mensuel',jour:'12'}
+  ];
+  s.quotidien=[
+    {id:uid(),label:'Courses (nourriture)',amount:'110',freq:'hebdomadaire'},
+    {id:uid(),label:'Hygiène et ménage',amount:'60',freq:'mensuel'},
+    {id:uid(),label:'Vêtements',amount:'40',freq:'mensuel'},
+    {id:uid(),label:'Sorties et loisirs',amount:'60',freq:'mensuel'},
+    {id:uid(),label:'Imprévus du quotidien',amount:'40',freq:'mensuel'}
+  ];
+  s.dettes=[
+    {id:uid(),nom:'Impôts 2024',type:'impots',restant:'1400',mensualite:'50',poursuite:false},
+    {id:uid(),nom:'Dentiste',type:'facture',restant:'480',mensualite:'40',poursuite:false}
+  ];
+  s.reserve={objectif:'1500',actuel:'250',mensuel:'20'};
+  s.aides={subside:'ok'};
+  s.pc={loyer:'',lamal:'455'};
+  return s;
+}
+function loadExample(){
+  if((state.revenus.length||state.charges.length) && !confirm("Remplacer vos saisies par l'exemple ? Vos données actuelles seront effacées.")) return;
+  state=exampleState(); push(); calc(); goTab('bilan');
+}
+
+/* =================== DÉMARRAGE =================== */
+function init(){
+  buildTabs(); buildChips();
+  document.getElementById('profil_canton').innerHTML=`<option value="">—</option>`+Object.entries(CANTONS).sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  document.querySelectorAll('.annee-legale').forEach(e=>e.textContent=LEGAL.annee);
+  const saved=localStorage.getItem(LS_KEY);
+  if(saved){ try{ state=normalizeState(JSON.parse(saved)); }catch(e){ state=blankState(); } }
+  push(); calc();
+  goTab(state.revenus.length?'bilan':'situation',true);
+}
+window.addEventListener('DOMContentLoaded',init);
+</script>
+
+<script>
+/* =================== INTERFACE =================== */
+(function(){
+  // Titre de la page = étape active
+  const steps=document.getElementById('steps');
+  const tL=document.getElementById('pageTitleLong'), tS=document.getElementById('pageTitleShort'), eb=document.getElementById('pageStep');
+  function majTitre(){
+    const btns=[...steps.querySelectorAll('button')], a=btns.find(b=>b.classList.contains('active'));
+    if(!a) return;
+    const lg=a.querySelector('.long'), sh=a.querySelector('.short'), n=a.querySelector('.n');
+    tL.textContent=lg?lg.textContent:''; tS.textContent=sh?sh.textContent:tL.textContent;
+    eb.textContent='Étape '+(n?n.textContent:'')+' sur '+btns.length;
+    document.title=tL.textContent+' · Budget Essentiel';
+  }
+  new MutationObserver(majTitre).observe(steps,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+
+  // Mode clair / sombre
+  const root=document.documentElement, KEY='budget_essentiel_theme', mq=window.matchMedia('(prefers-color-scheme: dark)');
+  const sombre=()=>root.getAttribute('data-theme') ? root.getAttribute('data-theme')==='dark' : mq.matches;
+  function majCouleurBarre(){ const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',sombre()?'#1B1B1B':'#ffffff'); }
+  window.toggleTheme=function(){ const t=sombre()?'light':'dark'; root.setAttribute('data-theme',t); try{ localStorage.setItem(KEY,t); }catch(e){} majCouleurBarre(); };
+  if(mq.addEventListener) mq.addEventListener('change',majCouleurBarre);
+  majCouleurBarre();
+
+  // Taille du texte : normale → grande → très grande
+  const FS='budget_essentiel_fs', fsBtn=document.getElementById('fsBtn');
+  function majFs(){ const v=root.getAttribute('data-fs')||'0'; fsBtn.textContent=v==='2'?'A−':'A+'; fsBtn.title=v==='2'?'Texte normal':'Agrandir le texte'; }
+  window.toggleFontSize=function(){ const v=(((+root.getAttribute('data-fs'))||0)+1)%3; if(v) root.setAttribute('data-fs',v); else root.removeAttribute('data-fs'); try{ localStorage.setItem(FS,v); }catch(e){} majFs(); };
+  majFs();
+
+  // Installation comme application
+  let invite=null;
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); invite=e; document.body.classList.add('can-install'); });
+  window.addEventListener('appinstalled',()=>{ invite=null; document.body.classList.remove('can-install'); });
+  window.installApp=function(){ if(!invite) return; invite.prompt(); invite.userChoice.then(()=>{ invite=null; document.body.classList.remove('can-install'); }); };
+
+  // Hors-ligne
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  }
+
+  // Écrans tactiles : la case touchée se soulève
+  document.addEventListener('touchstart',()=>{},{passive:true});
+  const CIBLES=['.card','.stat,.aide','.row','button,select,input:not([type=checkbox]):not([type=radio])'];
+  let depart=null, posees=[], minuterie=0;
+  const retirer=()=>{ clearTimeout(minuterie); posees.forEach(c=>c.classList.remove('appui')); posees=[]; depart=null; };
+  const poser=()=>{ if(depart && !posees.length) depart.cibles.forEach(c=>{ c.classList.add('appui'); posees.push(c); }); };
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse' || !e.isPrimary || !(e.target instanceof Element)) return;
+    retirer(); const cibles=CIBLES.map(s=>e.target.closest(s)).filter(Boolean); if(!cibles.length) return;
+    depart={x:e.clientX,y:e.clientY,cibles}; minuterie=setTimeout(poser,60);
+  },{passive:true});
+  document.addEventListener('pointermove',e=>{ if(depart && e.pointerType!=='mouse' && Math.hypot(e.clientX-depart.x,e.clientY-depart.y)>10) retirer(); },{passive:true});
+  document.addEventListener('pointercancel',retirer,{passive:true});
+  document.addEventListener('pointerup',e=>{ if(!depart || e.pointerType==='mouse') return; clearTimeout(minuterie); poser(); const d=depart; minuterie=setTimeout(()=>{ if(depart===d) retirer(); },320); },{passive:true});
+})();
+</script>
+</body>
+</html>
