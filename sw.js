@@ -3,7 +3,7 @@
    Stratégie « réseau d'abord » : en ligne, vous avez toujours la dernière version du site ;
    hors-ligne, la dernière version enregistrée est utilisée.
    Il ne touche jamais à vos données (elles restent dans le stockage local du navigateur). */
-const CACHE = 'budget-essentiel-v3';
+const CACHE = 'budget-essentiel-v4';
 const FICHIERS = [
   './',
   './index.html',

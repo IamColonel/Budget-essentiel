@@ -569,6 +569,14 @@
   @media(max-width:1180px){.row.rev,.row.chg{grid-template-columns:1fr 1fr 1fr}.row.det{grid-template-columns:1fr 1fr 1fr}}
   @media(max-width:720px){.row.rev,.row.chg,.row.quo,.row.det{grid-template-columns:1fr 1fr}}
   .row .delcell{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .row.pers{grid-template-columns:2fr 2fr 60px;align-items:center}
+  .row.cptf{grid-template-columns:1.6fr 1.2fr 2fr 60px}
+  @media(max-width:720px){.row.pers,.row.cptf{grid-template-columns:1fr 1fr}}
+  .tit-list{display:flex;flex-wrap:wrap;gap:6px 18px;min-height:42px;align-items:center}
+  .tit-list label{margin:0}
+  .row .opt .inl{display:flex;gap:10px;align-items:center}
+  .row .opt .inl select{width:auto;max-width:240px}
+  .rp-tbl select{min-width:200px}
 
   /* Ajout rapide */
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
@@ -799,6 +807,40 @@
     </div>
   </section>
 
+  <!-- ============ FOYER & COMPTES ============ -->
+  <section class="tab-page" data-tab="foyer">
+    <div class="card">
+      <h2>Qui paie quoi, depuis quel compte ?</h2>
+      <p class="sub">Facultatif. Utile si vous êtes <b>plusieurs à payer</b> (couple, famille, colocation) ou si vous avez <b>plusieurs comptes</b>. Indiquez les personnes et les comptes : ensuite, pour chaque revenu, vous choisissez sur quel compte il arrive, et pour chaque facture ou dépense, depuis quel compte elle part et qui la paie. L'application calcule la <b>part de chacun</b> et les <b>virements à programmer</b> entre vos comptes.</p>
+      <div class="chips-lbl">Démarrer avec un modèle :</div>
+      <div class="chips" id="foyer_modeles"></div>
+      <div class="info small">Exemples. <b>Compte joint</b> : tous les revenus arrivent au même endroit et toutes les factures en partent ; il n'y a rien à calculer. <b>Deux comptes individuels</b> : les factures communes sont les mêmes, mais chacun en paie une partie (par exemple selon son revenu) ; l'application dit combien chacun doit verser et sur quel compte.</div>
+    </div>
+    <div class="card">
+      <h2>Les personnes</h2>
+      <p class="sub">Les personnes qui partagent les dépenses du ménage.</p>
+      <div id="list_personnes"></div>
+      <button class="add-btn" onclick="addPersonne()">+ Ajouter une personne</button>
+    </div>
+    <div class="card">
+      <h2>Les comptes bancaires</h2>
+      <p class="sub"><b>Individuel</b> : au nom d'une seule personne. <b>Joint</b> : compte de couple, au nom des deux. <b>Commun</b> : compte partagé par plusieurs personnes (colocation, famille). Le premier compte commun ou joint, sinon le premier compte, est utilisé par défaut.</p>
+      <div id="list_comptesFoyer"></div>
+      <div class="chips" style="margin-top:12px">
+        <button onclick="addCompteFoyer('individuel')">+ Compte individuel</button>
+        <button onclick="addCompteFoyer('joint')">+ Compte joint</button>
+        <button onclick="addCompteFoyer('commun')">+ Compte commun (plusieurs personnes)</button>
+      </div>
+    </div>
+    <div class="card" id="foyer_regleCard">
+      <h2>Comment partager les dépenses communes ?</h2>
+      <p class="sub">Une dépense « partagée » (loyer, courses, électricité…) est répartie entre les personnes selon cette règle. Les dépenses payées depuis un compte joint ou commun sont aussi réparties entre ses titulaires.</p>
+      <div class="seg" id="foyer_regle" role="group" aria-label="Règle de partage"></div>
+      <div id="foyer_parts" style="margin-top:16px"></div>
+      <div style="margin-top:18px"><button class="btn-primary" onclick="goTab('revenus')">Attribuer mes revenus à un compte →</button></div>
+    </div>
+  </section>
+
   <!-- ============ REVENUS ============ -->
   <section class="tab-page" data-tab="revenus">
     <div class="card">
@@ -997,7 +1039,30 @@
     <div class="card">
       <h2>Ordres permanents à programmer</h2>
       <p class="sub">Programmez ces virements une seule fois dans votre e-banking (ou demandez à votre banque) : l'argent part tout seul au bon moment, sans y penser.</p>
-      <div class="tbl-wrap"><table><thead><tr><th>Jour</th><th>Quoi</th><th>Vers</th><th class="num">Montant</th></tr></thead><tbody id="op_rows"></tbody></table></div>
+      <div class="tbl-wrap"><table><thead id="op_head"><tr><th>Jour</th><th>Quoi</th><th>Vers</th><th class="num">Montant</th></tr></thead><tbody id="op_rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ QUI PAIE QUOI ============ -->
+  <section class="tab-page" data-tab="repartition">
+    <div class="card">
+      <h2>La part de chacun</h2>
+      <div id="rp_hero"></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Personne</th><th class="num">Revenu sûr</th><th class="num">Part des factures et mises de côté</th><th class="num">Part du quotidien</th><th class="num">Reste pour soi</th></tr></thead><tbody id="rp_pers"></tbody></table></div>
+    </div>
+    <div class="card" id="rp_virCard">
+      <h2>Virements à programmer entre vos comptes</h2>
+      <p class="sub">Un ordre permanent par ligne, à programmer par la personne indiquée, juste après l'arrivée de son revenu. Ainsi chaque compte a assez d'argent pour payer ce qui en part.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Le</th><th>Qui</th><th>Depuis</th><th>Vers</th><th class="num">Montant / mois</th></tr></thead><tbody id="rp_vir"></tbody></table></div>
+    </div>
+    <div class="card" id="rp_cptCard">
+      <h2>Chaque compte, chaque mois</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>Compte</th><th class="num">Revenus qui arrivent</th><th class="num">Virements reçus</th><th class="num">Factures et dépenses qui partent</th><th class="num">Virements envoyés</th><th class="num">Reste</th></tr></thead><tbody id="rp_cpt"></tbody></table></div>
+    </div>
+    <div class="card" id="rp_lignesCard">
+      <h2>Attribuer chaque dépense</h2>
+      <p class="sub"><b>Payé depuis</b> : le compte d'où part l'argent (ordre permanent, eBill, carte). <b>À la charge de</b> : qui supporte la dépense. « Partagé » la répartit entre tout le foyer selon la règle choisie ; « Auto » la met à la charge des titulaires du compte.</p>
+      <div class="tbl-wrap"><table class="rp-tbl"><thead><tr><th>Dépense</th><th class="num">Par mois</th><th>Payé depuis</th><th>À la charge de</th><th>Part de chacun</th></tr></thead><tbody id="rp_lignes"></tbody></table></div>
     </div>
   </section>
 
@@ -1364,7 +1429,8 @@ function blankState(){
     reserve:{objectif:'',actuel:'',mensuel:'',jour:''},
     impots:{actif:false,revenu:'',deductions:'',tauxCC:'',dernier:'',jour:''},
     pc:{loyer:'',lamal:''},
-    aides:{}, suivi:{}
+    aides:{}, suivi:{},
+    foyer:{personnes:[], comptes:[], regle:'prorata', parts:{}}
   };
 }
 const FIELDS={profil:['menage','enfantsPetits','enfantsGrands','canton','region','fortune','fauteuil','soldeCompte','jourEpargne'],
@@ -1382,6 +1448,10 @@ function normalizeState(s){
   if(!s.suivi||typeof s.suivi!=='object'||Array.isArray(s.suivi)) s.suivi={};
   for(const k in s.suivi){ const r=s.suivi[k]; if(!r||typeof r!=='object'){ delete s.suivi[k]; continue; }
     r.dep=Array.isArray(r.dep)?r.dep:[]; r.recu=r.recu||{}; r.paye=r.paye||{}; }
+  const fo=s.foyer&&typeof s.foyer==='object'?s.foyer:{};
+  s.foyer={personnes:Array.isArray(fo.personnes)?fo.personnes.filter(p=>p&&p.id):[], comptes:Array.isArray(fo.comptes)?fo.comptes.filter(c=>c&&c.id):[],
+    regle:REGLES[fo.regle]?fo.regle:'prorata', parts:fo.parts&&typeof fo.parts==='object'?fo.parts:{}};
+  s.foyer.comptes.forEach(c=>{ if(!CPT_FOYER[c.type]) c.type='individuel'; if(!Array.isArray(c.titulaires)) c.titulaires=[]; });
   s.v=2;
   return s;
 }
@@ -1414,9 +1484,9 @@ function moisEntre(cle){ // nombre de mois entre maintenant et « AAAA-MM »
 /* =================== NAVIGATION =================== */
 const STEPS=[[1,"Mon argent","Argent"],[2,"Mes dépenses","Dépenses"],[3,"Mon mois","Mon mois"],
   [4,"Mes droits","Droits"],[5,"Épargne & patrimoine","Épargne"],[6,"Aide & contacts","Aide"]];
-const TABS=[["situation","Ma situation",1],["revenus","Mes revenus",1],
+const TABS=[["situation","Ma situation",1],["foyer","Foyer & comptes",1],["revenus","Mes revenus",1],
   ["charges","Factures",2],["assurances","Assurances",2],["impots","Impôts",2],["quotidien","Vie quotidienne",2],["grosses","Grosses factures",2],
-  ["bilan","Mon budget",3],["calendrier","Jour par jour",3],["suivi","Carnet du mois",3],
+  ["bilan","Mon budget",3],["calendrier","Jour par jour",3],["repartition","Qui paie quoi",3],["suivi","Carnet du mois",3],
   ["aides","Aides à vérifier",4],["pc","Estimation PC",4],
   ["epargne","Épargne & réserve",5],["projets","Projets de vie",5],["patrimoine","Comptes & fortune",5],["dettes","Dettes",5],
   ["contacts","Où trouver de l'aide",6]];
@@ -1486,6 +1556,7 @@ function renderRevenus(){
         ${r.variable?`<span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="rmin_${i}" style="margin:0">Mois le plus bas (CHF)</label><input type="number" min="0" id="rmin_${i}" value="${esc(r.min)}" oninput="updRev(${i},'min',this.value)"></span>`:''}
         ${d.insais?`<span class="pill green" title="Ce revenu ne peut pas être saisi par l'office des poursuites">Insaisissable</span>`:''}
         ${d.impos?'':`<span class="pill blue" title="Ce revenu n'est pas soumis à l'impôt">Non imposable</span>`}
+        ${revFoyerHTML(r,i)}
       </div>
     </div>`;}).join('') || `<p class="muted">Aucun revenu pour l'instant. Utilisez les boutons ci-dessus.</p>`;
 }
@@ -1530,7 +1601,8 @@ function renderCharges(){
         <div class="delcell"><button class="del" onclick="delChg(${i})" title="Supprimer" aria-label="Supprimer cette ligne">✕</button><div class="badge-freq" id="cb_${i}">${CHF(monthlyOf(c))}/mois</div></div>
         <div class="opt"><span class="pill ${PRIO_PILL[d.prio]}">${d.prio} · ${PRIO_LBL[d.prio]}</span>
           ${mens?'':`<span style="display:flex;gap:10px;align-items:center"><label style="margin:0" for="cm_${i}">À payer en</label><select id="cm_${i}" style="width:auto" onchange="updChg(${i},'mois',this.value,true)">${moisOptions(c.mois)}</select></span>`}
-          ${d.links?d.links.map(([t,u])=>`<a class="small" href="${u}" target="_blank" rel="noopener">${t}</a>`).join(''):''}</div>
+          ${d.links?d.links.map(([t,u])=>`<a class="small" href="${u}" target="_blank" rel="noopener">${t}</a>`).join(''):''}
+          ${sortieFoyerHTML(c,'updChg',i)}</div>
         <div class="row-hint" id="ch_${i}">${chargeHint(c)}</div>
       </div>`;}).join('') || `<p class="muted">Rien pour l'instant. Utilisez les boutons ci-dessus.</p>`;
   });
@@ -1667,6 +1739,212 @@ function enregistrerMois(){
 }
 function delHist(k){ state.historique=state.historique.filter(h=>h.mois!==k); calc(); }
 
+/* =================== FOYER : PERSONNES, COMPTES, QUI PAIE QUOI =================== */
+// Chaque revenu a un compte d'arrivée (r.cpt) et une personne (r.pers, utile si le compte a plusieurs titulaires).
+// Chaque sortie (facture, dette, épargne, projet, réserve, impôts, quotidien) a un compte de paiement (cpt)
+// et une personne à charge (charge : '' = titulaires du compte, 'tous' = partagé par tout le foyer, ou l'id d'une personne).
+const CPT_FOYER={individuel:"Individuel", joint:"Joint (couple)", commun:"Commun (plusieurs personnes)"};
+const REGLES={prorata:"Selon les revenus (au prorata)", egal:"Parts égales", perso:"Parts fixes (%)"};
+const F=()=>state.foyer;
+const foyerActif=()=>F().comptes.length>0;
+const persNom=id=>{ const p=F().personnes.find(x=>x.id===id); return p?(p.nom||'Sans nom'):'—'; };
+const cptById=id=>F().comptes.find(c=>c.id===id);
+function cptDefaut(){ const C=F().comptes; return C.find(c=>c.type!=='individuel')||C[0]; }
+function cptOf(o){ return cptById(o&&o.cpt)||cptDefaut(); }
+function cptNom(c){ return c?(c.nom||CPT_FOYER[c.type]||'Compte'):'—'; }
+function titulaires(c){
+  const P=F().personnes, ids=P.map(p=>p.id);
+  if(!c) return ids;
+  const t=(c.titulaires||[]).filter(id=>ids.includes(id));
+  if(c.type==='individuel') return t.length?[t[0]]:ids.slice(0,1);
+  return t.length?t:ids;
+}
+function persOfRev(r){ const t=titulaires(cptOf(r)); return t.includes(r.pers)?r.pers:t[0]; }
+function revPersonne(pid){ return state.revenus.filter(r=>persOfRev(r)===pid).reduce((s,r)=>s+surOf(r),0); }
+function porteurs(o){
+  const ids=F().personnes.map(p=>p.id);
+  if(o.charge==='tous') return ids;
+  if(ids.includes(o.charge)) return [o.charge];
+  return titulaires(cptOf(o));
+}
+function partsDe(ids){ // fraction de chaque personne pour une dépense portée par « ids »
+  const R=F().regle; let w={}, tot=0;
+  ids.forEach(id=>{ w[id]=R==='prorata'?revPersonne(id):R==='perso'?num(F().parts[id]):0; tot+=w[id]; });
+  if(!(tot>0)) ids.forEach(id=>{ w[id]=1; tot=ids.length; });
+  const out={}; ids.forEach(id=>out[id]=w[id]/tot); return out;
+}
+function chargeLabel(o){
+  if(o.charge==='tous') return 'Partagé';
+  if(F().personnes.some(p=>p.id===o.charge)) return persNom(o.charge);
+  const t=titulaires(cptOf(o)); return t.length>1?'Titulaires du compte':persNom(t[0]);
+}
+// Toutes les sorties du budget, avec l'objet qui garde l'attribution
+function sortiesFoyer(C){
+  const L=[];
+  state.charges.filter(c=>num(c.amount)>0&&compteDansBudget(c)).forEach(c=>{ const d=CAT[c.cat]||CAT.autre;
+    L.push({id:c.id,o:c,nom:c.label&&c.label!==d.chip?`${d.l} · ${c.label}`:(c.label||d.l),m:monthlyOf(c),quoti:false,j:estMensuel(c)?(num(c.jour)||d.jour||1):jourEp(c.jour),ordre:!estMensuel(c)?'Mise de côté':(c.cat==='logement'?'Loyer':'')}); });
+  if(C.impProv>0) L.push({id:'impots',o:state.impots,nom:'Impôts (calculateur)',m:C.impProv,quoti:false,j:jourEp(state.impots.jour),ordre:'Mise de côté'});
+  state.dettes.filter(d=>num(d.mensualite)>0).forEach(d=>L.push({id:d.id,o:d,nom:'Remboursement : '+(d.nom||(DETTE_TYPES[d.type]||DETTE_TYPES.autre).l),m:num(d.mensualite),quoti:false,j:jourEp(d.jour),ordre:'Remboursement'}));
+  if(C.reserveMois>0) L.push({id:'reserve',o:state.reserve,nom:'Réserve pour imprévus',m:C.reserveMois,quoti:false,j:jourEp(state.reserve.jour),ordre:'Réserve'});
+  state.epargne.filter(e=>num(e.montant)>0).forEach(e=>L.push({id:e.id,o:e,nom:'Épargne : '+(e.label||'épargne'),m:num(e.montant),quoti:false,j:jourEp(e.jour),ordre:'Épargne'}));
+  state.projets.forEach((p,i)=>{ const a=C.projetsA[i]; if(p.inclus&&a.mensuel>0) L.push({id:p.id,o:p,nom:'Projet : '+(p.nom||'projet'),m:a.mensuel,quoti:false,j:jourEp(p.jour),ordre:'Projet'}); });
+  state.quotidien.filter(q=>num(q.amount)>0).forEach(q=>L.push({id:q.id,o:q,nom:'Quotidien : '+(q.label||'dépense'),m:monthlyOf(q),quoti:true,j:1,ordre:''}));
+  return L;
+}
+function computeFoyer(C){
+  if(!foyerActif()) return null;
+  const P=F().personnes, K=F().comptes, items=sortiesFoyer(C);
+  const pers={}; P.forEach(p=>pers[p.id]={id:p.id,rev:0,part:0,quoti:0,have:{},need:{}});
+  const cpts={}; K.forEach(c=>cpts[c.id]={c,entrees:0,sorties:0,virIn:0,virOut:0});
+  const jourRevSur={}; // jour du plus gros revenu par personne et par compte
+  state.revenus.forEach(r=>{ const m=surOf(r); if(m<=0) return; const pid=persOfRev(r), c=cptOf(r); if(!pid||!c) return;
+    pers[pid].rev+=m; pers[pid].have[c.id]=(pers[pid].have[c.id]||0)+m; cpts[c.id].entrees+=m;
+    const k=pid+'|'+c.id; if(!jourRevSur[k]||jourRevSur[k].m<m) jourRevSur[k]={m,j:jourRev(r)}; });
+  items.forEach(it=>{ const c=cptOf(it.o), ids=porteurs(it.o), parts=partsDe(ids);
+    it.cptId=c.id; it.parts=parts; cpts[c.id].sorties+=it.m;
+    ids.forEach(pid=>{ const v=it.m*parts[pid]; if(!pers[pid]) return; if(it.quoti) pers[pid].quoti+=v; else pers[pid].part+=v; pers[pid].need[c.id]=(pers[pid].need[c.id]||0)+v; }); });
+  // Virements : chaque personne déplace son argent des comptes où elle a du surplus vers ceux où elle doit payer sa part
+  const vir=[];
+  P.forEach(p=>{ const X=pers[p.id], ids=Object.keys(cpts);
+    const surplus=ids.map(id=>({id,v:(X.have[id]||0)-(X.need[id]||0)})).filter(x=>x.v>0.005).sort((a,b)=>b.v-a.v);
+    const manque=ids.map(id=>({id,v:(X.need[id]||0)-(X.have[id]||0)})).filter(x=>x.v>0.005).sort((a,b)=>b.v-a.v);
+    manque.forEach(mq=>{ for(const sp of surplus){ if(mq.v<=0.005) break; if(sp.v<=0.005) continue;
+      const v=Math.min(mq.v,sp.v); sp.v-=v; mq.v-=v;
+      const jr=jourRevSur[p.id+'|'+sp.id];
+      vir.push({pid:p.id,de:sp.id,vers:mq.id,m:v,j:jr?jr.j:jourPrincipal()});
+      cpts[sp.id].virOut+=v; cpts[mq.id].virIn+=v; } });
+    X.manque=manque.reduce((s,x)=>s+x.v,0);
+    X.reste=X.rev-X.part-X.quoti;
+  });
+  vir.sort((a,b)=>a.j-b.j);
+  return {pers,cpts,items,vir};
+}
+
+/* ----- Saisie du foyer ----- */
+function majFoyer(){ renderFoyer(); renderRevenus(); renderCharges(); calc(); }
+function addPersonne(nom){ F().personnes.push({id:uid(),nom:nom||''}); majFoyer(); focusLastText('list_personnes'); }
+function updPers(i,v,rerender){ F().personnes[i].nom=v; if(rerender) majFoyer(); else calc(); }
+function delPers(i){
+  const id=F().personnes[i].id; F().personnes.splice(i,1);
+  F().comptes.forEach(c=>c.titulaires=(c.titulaires||[]).filter(t=>t!==id)); delete F().parts[id];
+  majFoyer();
+}
+function addCompteFoyer(type){
+  const P=F().personnes; if(!P.length) F().personnes.push({id:uid(),nom:'Moi'});
+  const ids=F().personnes.map(p=>p.id), deja=F().comptes.filter(c=>c.type==='individuel').map(c=>c.titulaires[0]);
+  const tit=type==='individuel'?[ids.find(id=>!deja.includes(id))||ids[0]]:ids.slice();
+  F().comptes.push({id:uid(),type,nom:type==='individuel'?'Compte de '+persNom(tit[0]):type==='joint'?'Compte joint':'Compte commun',titulaires:tit});
+  majFoyer();
+}
+function updCptF(i,f,v,rerender){
+  const c=F().comptes[i]; c[f]=v;
+  if(f==='type'){ const ids=F().personnes.map(p=>p.id); c.titulaires=v==='individuel'?[(c.titulaires||[])[0]||ids[0]].filter(Boolean):(c.titulaires&&c.titulaires.length>1?c.titulaires:ids.slice()); }
+  if(rerender) majFoyer(); else calc();
+}
+function togTit(i,pid,on){ const c=F().comptes[i]; c.titulaires=(c.titulaires||[]).filter(t=>t!==pid); if(on) c.titulaires.push(pid); majFoyer(); }
+function delCptF(i){ F().comptes.splice(i,1); majFoyer(); }
+function setRegle(r){ F().regle=r; renderFoyer(); calc(); }
+function setPart(pid,v){ F().parts[pid]=v; calc(); }
+function focusLastText(listId){ const l=document.getElementById(listId); const r=l&&l.lastElementChild; const i=r&&r.querySelector('input'); if(i) i.focus(); }
+function modeleFoyer(k){
+  if((F().personnes.length||F().comptes.length) && !confirm("Remplacer les personnes et les comptes déjà notés par ce modèle ?")) return;
+  const p=n=>({id:uid(),nom:n}), A=p('Moi'), B=p('Partenaire');
+  const indiv=x=>({id:uid(),type:'individuel',nom:'Compte de '+x.nom,titulaires:[x.id]});
+  let P=[A], K=[];
+  if(k==='seul') K=[{id:uid(),type:'individuel',nom:'Mon compte',titulaires:[A.id]}];
+  if(k==='joint'){ P=[A,B]; K=[{id:uid(),type:'joint',nom:'Compte joint',titulaires:[A.id,B.id]}]; }
+  if(k==='deux'){ P=[A,B]; K=[indiv(A),indiv(B)]; }
+  if(k==='mixte'){ P=[A,B]; K=[{id:uid(),type:'joint',nom:'Compte joint',titulaires:[A.id,B.id]},indiv(A),indiv(B)]; }
+  if(k==='coloc'){ P=[p('Personne 1'),p('Personne 2'),p('Personne 3')]; K=[{id:uid(),type:'commun',nom:'Compte commun',titulaires:P.map(x=>x.id)}].concat(P.map(indiv)); }
+  F().personnes=P; F().comptes=K; F().parts={};
+  if(k==='deux'||k==='mixte'||k==='coloc') state.charges.concat(state.quotidien,state.projets,[state.reserve,state.impots]).forEach(o=>{ if(!o.charge) o.charge='tous'; });
+  majFoyer();
+}
+function renderFoyer(){
+  setHTML('foyer_modeles',[['seul','Seul·e, un compte'],['joint','Couple, un compte joint'],['deux','Couple, deux comptes individuels'],['mixte','Couple, compte joint + comptes individuels'],['coloc','Colocation / plusieurs personnes']]
+    .map(([k,l])=>`<button onclick="modeleFoyer('${k}')">${l}</button>`).join(''));
+  const P=F().personnes;
+  setHTML('list_personnes',P.map((p,i)=>`<div class="row pers">
+      <div><label>Prénom ou surnom</label><input value="${esc(p.nom)}" oninput="updPers(${i},this.value)" onchange="updPers(${i},this.value,true)" placeholder="Ex. Anna" aria-label="Nom de la personne"></div>
+      <div class="small muted" id="pers_rev_${i}"></div>
+      <div class="delcell"><button class="del" onclick="delPers(${i})" title="Supprimer" aria-label="Supprimer cette personne">✕</button></div>
+    </div>`).join('')||`<p class="muted">Personne pour l'instant. Choisissez un modèle ci-dessus ou ajoutez une personne.</p>`);
+  setHTML('list_comptesFoyer',F().comptes.map((c,i)=>{
+    const tit=titulaires(c);
+    const titHTML=c.type==='individuel'
+      ? `<select onchange="updCptF(${i},'titulaires',[this.value],true)" aria-label="Titulaire">${P.map(p=>`<option value="${p.id}" ${tit[0]===p.id?'selected':''}>${esc(p.nom||'Sans nom')}</option>`).join('')}</select>`
+      : `<div class="tit-list">${P.map(p=>`<label class="toggle-line"><input type="checkbox" ${tit.includes(p.id)?'checked':''} onchange="togTit(${i},'${p.id}',this.checked)"> ${esc(p.nom||'Sans nom')}</label>`).join('')}</div>`;
+    return `<div class="row cptf">
+      <div><label>Nom du compte</label><input value="${esc(c.nom)}" oninput="updCptF(${i},'nom',this.value)" onchange="updCptF(${i},'nom',this.value,true)" placeholder="Ex. UBS joint, PostFinance Anna…" aria-label="Nom du compte"></div>
+      <div><label>Type</label><select onchange="updCptF(${i},'type',this.value,true)" aria-label="Type de compte">${Object.entries(CPT_FOYER).map(([k,l])=>`<option value="${k}" ${k===c.type?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div><label>${c.type==='individuel'?'Titulaire':'Titulaires'}</label>${titHTML}</div>
+      <div class="delcell"><button class="del" onclick="delCptF(${i})" title="Supprimer" aria-label="Supprimer ce compte">✕</button></div>
+    </div>`; }).join('')||`<p class="muted">Aucun compte. Sans compte noté, le budget fonctionne comme avant (un seul porte-monnaie).</p>`);
+  document.getElementById('foyer_regleCard').hidden=P.length<2;
+  setHTML('foyer_regle',Object.entries(REGLES).map(([k,l])=>`<button class="${F().regle===k?'on':''}" aria-pressed="${F().regle===k}" onclick="setRegle('${k}')">${l}</button>`).join(''));
+  setHTML('foyer_parts',F().regle==='perso'?`<div class="grid g3">${P.map(p=>`<div><label for="part_${p.id}">Part de ${esc(p.nom||'Sans nom')} (%)</label><input type="number" min="0" max="100" id="part_${p.id}" value="${esc(F().parts[p.id]==null?'':F().parts[p.id])}" oninput="setPart('${p.id}',this.value)"></div>`).join('')}</div><div id="foyer_partsRes"></div>`:`<div id="foyer_partsRes"></div>`);
+}
+function renderFoyerOut(C){
+  const P=F().personnes;
+  P.forEach((p,i)=>setText('pers_rev_'+i,`Revenu sûr : ${CHF(revPersonne(p.id))} par mois`));
+  if(P.length<2) return;
+  const parts=partsDe(P.map(p=>p.id));
+  let h=`<p class="small" style="margin:0">Une dépense partagée est répartie ainsi : ${P.map(p=>`<b>${esc(persNom(p.id))} ${Math.round(parts[p.id]*100)} %</b>`).join(' · ')}.</p>`;
+  if(F().regle==='prorata' && !P.some(p=>revPersonne(p.id)>0)) h+=`<div class="info">Attribuez vos revenus à une personne (onglet « Mes revenus ») : la répartition se fera selon le revenu de chacun. En attendant, parts égales.</div>`;
+  if(F().regle==='perso'){ const t=P.reduce((s,p)=>s+num(F().parts[p.id]),0); if(t>0&&Math.abs(t-100)>0.5) h+=`<div class="info">Le total fait ${fmt(t)} % : les parts sont ramenées à 100 %.</div>`; }
+  setHTML('foyer_partsRes',h);
+}
+// Sélecteurs utilisés dans les lignes de revenus et de dépenses
+function cptOptions(val){ const d=cptDefaut(); return `<option value="">Auto (${esc(cptNom(d))})</option>`+F().comptes.map(c=>`<option value="${c.id}" ${c.id===val?'selected':''}>${esc(cptNom(c))}</option>`).join(''); }
+function chargeOptions(val){
+  const P=F().personnes;
+  return `<option value="">Auto (titulaires du compte)</option>`+(P.length>1?`<option value="tous" ${val==='tous'?'selected':''}>Partagé (tout le foyer)</option>`:'')
+    +P.map(p=>`<option value="${p.id}" ${p.id===val?'selected':''}>${esc(p.nom||'Sans nom')}</option>`).join('');
+}
+function revFoyerHTML(r,i){
+  if(!foyerActif()) return '';
+  const t=titulaires(cptOf(r));
+  return `<span class="inl"><label for="rcpt_${i}">Arrive sur</label><select id="rcpt_${i}" onchange="updRev(${i},'cpt',this.value,true)">${cptOptions(r.cpt)}</select></span>`
+    +(t.length>1?`<span class="inl"><label for="rpers_${i}">Revenu de</label><select id="rpers_${i}" onchange="updRev(${i},'pers',this.value)">${t.map(id=>`<option value="${id}" ${id===persOfRev(r)?'selected':''}>${esc(persNom(id))}</option>`).join('')}</select></span>`:'');
+}
+function sortieFoyerHTML(o,upd,i){
+  if(!foyerActif()) return '';
+  return `<span class="inl"><label for="${upd}cpt_${i}">Payé depuis</label><select id="${upd}cpt_${i}" onchange="${upd}(${i},'cpt',this.value,true)">${cptOptions(o.cpt)}</select></span>`
+    +`<span class="inl"><label for="${upd}chg_${i}">À la charge de</label><select id="${upd}chg_${i}" onchange="${upd}(${i},'charge',this.value,true)">${chargeOptions(o.charge)}</select></span>`;
+}
+// Attribution depuis le tableau central (onglet « Qui paie quoi »)
+function setAttr(id,f,v){ const it=(CTX&&CTX.foyer?CTX.foyer.items:[]).find(x=>x.id===id); if(!it) return; it.o[f]=v; renderCharges(); calc(); }
+function renderRepartition(C){
+  const X=C.foyer;
+  ['rp_virCard','rp_cptCard','rp_lignesCard'].forEach(id=>{ const e=document.getElementById(id); if(e) e.hidden=!X; });
+  if(!X){ setHTML('rp_hero',`<div class="info">Pour savoir qui paie quoi et depuis quel compte, notez d'abord les personnes et les comptes du foyer. <button class="linkbtn" onclick="goTab('foyer')">Foyer &amp; comptes</button></div>`); setHTML('rp_pers',''); return; }
+  const P=F().personnes;
+  // Personnes
+  const tot={rev:0,part:0,quoti:0,reste:0};
+  setHTML('rp_pers',P.map(p=>{ const x=X.pers[p.id]; Object.keys(tot).forEach(k=>tot[k]+=x[k]);
+    return `<tr><td>${esc(persNom(p.id))}</td><td class="num">${CHF(x.rev)}</td><td class="num">${CHF(x.part)}</td><td class="num">${CHF(x.quoti)}</td><td class="num ${x.reste<0?'neg':'pos'}">${CHF(x.reste)}</td></tr>`; }).join('')
+    +(P.length>1?`<tr class="total"><td>Ensemble</td><td class="num">${CHF(tot.rev)}</td><td class="num">${CHF(tot.part)}</td><td class="num">${CHF(tot.quoti)}</td><td class="num">${CHF(tot.reste)}</td></tr>`:''));
+  const ko=P.filter(p=>X.pers[p.id].reste<-0.5);
+  let h='';
+  if(P.length>1) h+=`<p class="small muted" style="margin:0 0 12px">Règle de partage : <b>${REGLES[F().regle]}</b>. <button class="linkbtn" onclick="goTab('foyer')">Modifier</button></p>`;
+  if(ko.length) h+=`<div class="warn">${ko.map(p=>`<b>${esc(persNom(p.id))}</b> doit payer ${CHF(-X.pers[p.id].reste)} de plus que son revenu`).join(' ; ')}. Revoyez la répartition (par exemple « Selon les revenus ») ou les dépenses.</div>`;
+  setHTML('rp_hero',h);
+  // Virements
+  setHTML('rp_vir',X.vir.map(v=>`<tr><td>le ${v.j}</td><td>${esc(persNom(v.pid))}</td><td>${esc(cptNom(cptById(v.de)))}</td><td>${esc(cptNom(cptById(v.vers)))}</td><td class="num">${CHF(v.m)}</td></tr>`).join('')
+    ||`<tr><td colspan="5" class="muted">Aucun virement nécessaire : chaque compte reçoit déjà l'argent de ce qui en part.</td></tr>`);
+  // Comptes
+  setHTML('rp_cpt',Object.values(X.cpts).map(k=>{ const r=k.entrees+k.virIn-k.sorties-k.virOut;
+    return `<tr><td>${esc(cptNom(k.c))} <span class="small muted">· ${esc(titulaires(k.c).map(persNom).join(', '))}</span></td><td class="num">${CHF(k.entrees)}</td><td class="num">${CHF(k.virIn)}</td><td class="num">${CHF(k.sorties)}</td><td class="num">${CHF(k.virOut)}</td><td class="num ${r<-0.5?'neg':''}">${CHF(r)}</td></tr>`; }).join(''));
+  // Lignes
+  const ae=document.activeElement, focusId=ae&&ae.id;
+  setHTML('rp_lignes',X.items.map(it=>`<tr><td>${esc(it.nom)}</td><td class="num">${CHF(it.m)}</td>
+      <td><select id="rpc_${it.id}" onchange="setAttr('${it.id}','cpt',this.value)" aria-label="Payé depuis">${cptOptions(it.o.cpt)}</select></td>
+      <td><select id="rph_${it.id}" onchange="setAttr('${it.id}','charge',this.value)" aria-label="À la charge de">${chargeOptions(it.o.charge)}</select></td>
+      <td class="small">${Object.entries(it.parts).map(([pid,f])=>`${esc(persNom(pid))} ${CHF(it.m*f)}`).join('<br>')}</td></tr>`).join('')
+    ||`<tr><td colspan="5" class="muted">Ajoutez vos factures et dépenses pour les attribuer.</td></tr>`);
+  if(focusId){ const e=document.getElementById(focusId); if(e&&e!==ae) e.focus(); }
+}
+
 /* =================== CALCULS =================== */
 let CTX=null;
 function jourPrincipal(){
@@ -1708,6 +1986,7 @@ function compute(){
   C.nette=C.actifs-C.dettesTotal;
   C.fortunePC=S.profil.fortune!==''?num(S.profil.fortune):Math.max(0,C.nette);
   C.pc=computePC(C);
+  C.foyer=computeFoyer(C);
   C.cal=computeCalendrier(C);
   C.minVital=computeMinVital(C);
   return C;
@@ -1782,15 +2061,15 @@ function computeCalendrier(C){
   });
   state.charges.filter(compteDansBudget).forEach(c=>{
     const d=CAT[c.cat]||CAT.autre, nom=c.label||d.l, f=c.freq||'mensuel';
-    if(f==='mensuel'){ const j=Math.min(num(c.jour)||d.jour||1,nb); ev.push({j,nom,m:-monthlyOf(c)}); if(c.cat==='logement') ordres.push({j,quoi:nom,vers:'Gérance / propriétaire',m:monthlyOf(c)}); }
+    if(f==='mensuel'){ const j=Math.min(num(c.jour)||d.jour||1,nb); ev.push({j,nom,m:-monthlyOf(c)}); if(c.cat==='logement') ordres.push({j,quoi:nom,vers:'Gérance / propriétaire',m:monthlyOf(c),o:c}); }
     else if(f==='hebdomadaire'){ const j=num(c.jour)||1, js=[]; for(let k=((j-1)%7)+1;k<=nb;k+=7) js.push(k); js.forEach(k=>ev.push({j:k,nom,m:-monthlyOf(c)/js.length})); }
-    else { const j=J(c.jour); ev.push({j,nom:`Mise de côté : ${nom}`,m:-monthlyOf(c)}); ordres.push({j,quoi:nom,vers:'Compte « factures »',m:monthlyOf(c)}); }
+    else { const j=J(c.jour); ev.push({j,nom:`Mise de côté : ${nom}`,m:-monthlyOf(c)}); ordres.push({j,quoi:nom,vers:'Compte « factures »',m:monthlyOf(c),o:c}); }
   });
-  if(C.impProv>0){ const j=J(state.impots.jour); ev.push({j,nom:'Mise de côté : impôts (calculateur)',m:-C.impProv}); ordres.push({j,quoi:'Impôts',vers:'Compte « factures »',m:C.impProv}); }
-  state.dettes.filter(d=>num(d.mensualite)>0).forEach(d=>{ const j=J(d.jour), nom=d.nom||(DETTE_TYPES[d.type]||DETTE_TYPES.autre).l; ev.push({j,nom:`Remboursement : ${nom}`,m:-num(d.mensualite)}); ordres.push({j,quoi:'Remboursement',vers:nom,m:num(d.mensualite)}); });
-  if(C.reserveMois>0){ const j=J(state.reserve.jour); ev.push({j,nom:'Réserve pour imprévus',m:-C.reserveMois}); ordres.push({j,quoi:'Réserve pour imprévus',vers:'Compte réserve',m:C.reserveMois}); }
-  state.epargne.filter(e=>num(e.montant)>0).forEach(e=>{ const j=J(e.jour); ev.push({j,nom:`Épargne : ${e.label||'épargne'}`,m:-num(e.montant)}); ordres.push({j,quoi:e.label||'Épargne',vers:e.compte||'Compte épargne',m:num(e.montant)}); });
-  state.projets.forEach((p,i)=>{ const a=C.projetsA[i]; if(!p.inclus||a.mensuel<=0) return; const j=J(p.jour); ev.push({j,nom:`Projet : ${p.nom||'projet'}`,m:-a.mensuel}); ordres.push({j,quoi:p.nom||'Projet',vers:'Compte projets',m:a.mensuel}); });
+  if(C.impProv>0){ const j=J(state.impots.jour); ev.push({j,nom:'Mise de côté : impôts (calculateur)',m:-C.impProv}); ordres.push({j,quoi:'Impôts',vers:'Compte « factures »',m:C.impProv,o:state.impots}); }
+  state.dettes.filter(d=>num(d.mensualite)>0).forEach(d=>{ const j=J(d.jour), nom=d.nom||(DETTE_TYPES[d.type]||DETTE_TYPES.autre).l; ev.push({j,nom:`Remboursement : ${nom}`,m:-num(d.mensualite)}); ordres.push({j,quoi:'Remboursement',vers:nom,m:num(d.mensualite),o:d}); });
+  if(C.reserveMois>0){ const j=J(state.reserve.jour); ev.push({j,nom:'Réserve pour imprévus',m:-C.reserveMois}); ordres.push({j,quoi:'Réserve pour imprévus',vers:'Compte réserve',m:C.reserveMois,o:state.reserve}); }
+  state.epargne.filter(e=>num(e.montant)>0).forEach(e=>{ const j=J(e.jour); ev.push({j,nom:`Épargne : ${e.label||'épargne'}`,m:-num(e.montant)}); ordres.push({j,quoi:e.label||'Épargne',vers:e.compte||'Compte épargne',m:num(e.montant),o:e}); });
+  state.projets.forEach((p,i)=>{ const a=C.projetsA[i]; if(!p.inclus||a.mensuel<=0) return; const j=J(p.jour); ev.push({j,nom:`Projet : ${p.nom||'projet'}`,m:-a.mensuel}); ordres.push({j,quoi:p.nom||'Projet',vers:'Compte projets',m:a.mensuel,o:p}); });
   ev.sort((a,b)=>a.j-b.j||b.m-a.m);
   const parJour=C.quoti/nb;
   let solde=0, min=0, jMin=1; const pts=[], rows=[];
@@ -1799,8 +2078,13 @@ function computeCalendrier(C){
     solde-=parJour; if(solde<min){min=solde;jMin=j;}
     pts.push({j,v:solde});
   }
+  // Avec des comptes du foyer : compte de départ de chaque ordre + virements entre les comptes (part de chacun)
+  if(C.foyer){
+    ordres.forEach(o=>o.de=cptNom(cptOf(o.o)));
+    C.foyer.vir.forEach(v=>ordres.unshift({j:v.j,quoi:'Part de '+persNom(v.pid),vers:cptNom(cptById(v.vers)),de:cptNom(cptById(v.de)),m:v.m}));
+  }
   // Ordres permanents regroupés par jour et par compte
-  const grp={}; ordres.forEach(o=>{ const k=o.j+'|'+o.vers; (grp[k]=grp[k]||{j:o.j,vers:o.vers,m:0,quoi:[]}); grp[k].m+=o.m; grp[k].quoi.push(o.quoi); });
+  const grp={}; ordres.forEach(o=>{ const k=o.j+'|'+(o.de||'')+'|'+o.vers; (grp[k]=grp[k]||{j:o.j,de:o.de||'',vers:o.vers,m:0,quoi:[]}); grp[k].m+=o.m; grp[k].quoi.push(o.quoi); });
   const ops=Object.values(grp).sort((a,b)=>a.j-b.j);
   return {cle,nb,pts,rows,min,jMin,besoin:Math.max(0,-min),fin:solde,parJour,jourPrincipal:jourPrincipal(),ops};
 }
@@ -1846,6 +2130,7 @@ function calc(){
   renderAssurTips(C); renderImpots(C); renderGrosses(C);
   renderBilan(C); renderBilanSuite(C); renderCalendrier(C); renderSuivi(C); renderAides(C); renderPC(C); renderDettesOut(C);
   renderReserve(C); renderEpargneOut(C); renderProjetsOut(C); renderPatrimoine(C);
+  renderFoyerOut(C); renderRepartition(C);
   document.getElementById('welcome').hidden = state.revenus.length>0 || state.charges.length>0;
   save();
 }
@@ -2109,6 +2394,8 @@ function renderBilanSuite(C){
   const m=new Date().getMonth()+1;
   if(m>=9&&m<=11 && state.charges.some(c=>c.cat==='lamal')) pt('todo',`Changer de caisse maladie : lettre avant le <b>30 novembre</b> pour le 1er janvier. <button class="linkbtn" onclick="goTab('assurances')">Voir mes assurances</button>.`);
   if(state.revenus.some(r=>r.variable&&(r.min===''||r.min==null))) pt('todo',`Un revenu variable n'a pas de « mois le plus bas » : <button class="linkbtn" onclick="goTab('revenus')">le compléter</button>.`);
+  if(C.foyer){ const ko=F().personnes.filter(p=>C.foyer.pers[p.id].reste<-0.5); if(ko.length) pt('ko',`${ko.map(p=>esc(persNom(p.id))).join(', ')} : la part des dépenses dépasse le revenu. <button class="linkbtn" onclick="goTab('repartition')">Voir qui paie quoi</button>.`);
+    else if(C.foyer.vir.length) pt('info',`${C.foyer.vir.length} virement${C.foyer.vir.length>1?'s':''} entre vos comptes à programmer pour que chacun paie sa part. <button class="linkbtn" onclick="goTab('repartition')">Voir qui paie quoi</button>.`); }
   if(C.hasAI&&!C.hasPC) pt('todo',`Rente AI sans PC : <button class="linkbtn" onclick="goTab('pc')">estimez votre droit aux PC</button>.`);
   if(C.provisions+C.impProv>0) pt('info',`Grosses factures : mettez <b>${CHF(C.provisions+C.impProv)}</b> de côté chaque mois. <button class="linkbtn" onclick="goTab('grosses')">Voir la liste</button>.`);
   if(!state.impots.actif && !state.charges.some(c=>(CAT[c.cat]||{}).g==='impots'&&c.cat!=='impot_vehicule') && C.impots.taxable>15000) pt('todo',`Aucun impôt noté alors qu'une partie de vos revenus est imposable : <button class="linkbtn" onclick="goTab('impots')">activez le calculateur d'impôts</button> pour éviter une mauvaise surprise.`);
@@ -2163,8 +2450,10 @@ function renderCalendrier(C){
   setHTML('cal_rows',K.rows.map(r=>`<tr><td>${r.j}</td><td>${esc(r.nom)}</td><td class="num ${r.m<0?'neg':'pos'}">${r.m<0?'− ':'+ '}${CHF(Math.abs(r.m))}</td><td class="num ${r.solde<0?'neg':''}">${CHF(r.solde)}</td></tr>`).join('')+
     (K.parJour>0?`<tr><td>1–${K.nb}</td><td>Vie quotidienne (chaque jour)</td><td class="num neg">− ${CHF(K.parJour)}/jour</td><td></td></tr>`:'')+
     `<tr class="total ${K.fin<0?'neg':'pos'}"><td></td><td>Fin du mois</td><td></td><td class="num">${CHF(K.fin)}</td></tr>`);
-  setHTML('op_rows',K.ops.map(o=>`<tr><td>le ${o.j}</td><td>${esc(o.quoi.join(', '))}</td><td>${esc(o.vers)}</td><td class="num">${CHF(o.m)}</td></tr>`).join('')
-    +(K.ops.length?`<tr class="total"><td colspan="3">Total des virements automatiques</td><td class="num">${CHF(K.ops.reduce((s,o)=>s+o.m,0))}</td></tr>`:`<tr><td colspan="4" class="muted">Aucun virement à programmer pour l'instant.</td></tr>`));
+  const avecDe=!!C.foyer, nc=avecDe?5:4;
+  setHTML('op_head',`<tr><th>Jour</th><th>Quoi</th>${avecDe?'<th>Depuis</th>':''}<th>Vers</th><th class="num">Montant</th></tr>`);
+  setHTML('op_rows',K.ops.map(o=>`<tr><td>le ${o.j}</td><td>${esc(o.quoi.join(', '))}</td>${avecDe?`<td>${esc(o.de)}</td>`:''}<td>${esc(o.vers)}</td><td class="num">${CHF(o.m)}</td></tr>`).join('')
+    +(K.ops.length?`<tr class="total"><td colspan="${nc-1}">Total des virements automatiques</td><td class="num">${CHF(K.ops.reduce((s,o)=>s+o.m,0))}</td></tr>`:`<tr><td colspan="${nc}" class="muted">Aucun virement à programmer pour l'instant.</td></tr>`));
 }
 
 /* ----- Carnet du mois ----- */
@@ -2459,7 +2748,7 @@ function pull(){
 function push(){
   ['profil_jourEpargne','reserve_jour','impots_jour'].forEach(id=>{ const e=document.getElementById(id); const [g,f]=id.split('_'); if(e){ e.innerHTML=jourOptions(state[g][f]); } });
   for(const g in FIELDS) FIELDS[g].forEach(f=>{ const e=document.getElementById(g+'_'+f); if(!e) return; if(e.type==='checkbox') e.checked=!!state[g][f]; else e.value=state[g][f]==null?'':state[g][f]; });
-  renderRevenus(); renderCharges(); renderQuotidien(); renderDettes(); renderEpargne(); renderProjets(); renderComptes();
+  renderFoyer(); renderRevenus(); renderCharges(); renderQuotidien(); renderDettes(); renderEpargne(); renderProjets(); renderComptes();
 }
 function exportData(){
   const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
